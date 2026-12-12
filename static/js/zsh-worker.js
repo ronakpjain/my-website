@@ -11,7 +11,11 @@ const decoder = new TextDecoder();
 function flush() {
     if (!output.length) return;
     const text = decoder.decode(new Uint8Array(output), { stream: true });
-    lastLine = (lastLine + text).split("\n").pop().slice(-2048);
+    // A clear-screen command homes the cursor without emitting a newline.
+    lastLine = (lastLine + text)
+        .split(/\n|\x1b\[H/)
+        .pop()
+        .slice(-2048);
     postMessage({ text });
     output.length = 0;
 }
@@ -59,6 +63,8 @@ async function edit(filename) {
                     "-n",
                     "-c",
                     "set noswapfile nobackup nowritebackup showmode laststatus=2 ttimeout ttimeoutlen=50",
+                    "-c",
+                    "set t_SI=\x1b[6\\ q t_EI=\x1b[2\\ q t_SR=\x1b[4\\ q",
                     "--",
                     ...(filename ? [filename] : []),
                 ],
