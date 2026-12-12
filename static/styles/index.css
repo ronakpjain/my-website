@@ -164,34 +164,9 @@ a:hover {
 .terminal-titlebar {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.65rem 0.9rem 0.2rem;
+    padding: 0.6rem 0.9rem 0.15rem;
     background: #1e1e2e;
     user-select: none;
-}
-
-.terminal-dots {
-    display: flex;
-    gap: 0.45rem;
-}
-
-.terminal-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.terminal-dot.dot-red {
-    background: #f38ba8;
-}
-
-.terminal-dot.dot-yellow {
-    background: #f9e2af;
-}
-
-.terminal-dot.dot-green {
-    background: #a6e3a1;
 }
 
 .terminal-title {
@@ -207,31 +182,6 @@ a:hover {
     background: #1e1e2e;
     padding: 0.15rem 0.5rem 0.45rem;
     overflow-x: auto;
-}
-
-.terminal-shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.terminal-chip {
-    background: transparent;
-    color: #cdd6f4;
-    border: 1px solid rgba(250, 179, 135, 0.4);
-    border-radius: 6px;
-    padding: 0.3rem 0.65rem;
-    font-family: "Hack", monospace;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.terminal-chip:hover {
-    border-color: #fab387;
-    color: #fab387;
 }
 
 /* --- Projects page --- */

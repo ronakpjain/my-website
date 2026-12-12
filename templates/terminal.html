@@ -10,52 +10,11 @@
     </p>
     <div class="terminal-window">
         <div class="terminal-titlebar">
-            <div class="terminal-dots" aria-hidden="true">
-                <span class="terminal-dot dot-red"></span>
-                <span class="terminal-dot dot-yellow"></span>
-                <span class="terminal-dot dot-green"></span>
-            </div>
             <div id="terminal-title" class="terminal-title">
                 you@Olympus &mdash; ~ &mdash; 76&times;24
             </div>
         </div>
         <div id="terminal-container"></div>
-    </div>
-    <div class="terminal-shortcuts" aria-label="Quick terminal commands">
-        <button type="button" class="terminal-chip" data-cmd="ls">ls</button>
-        <button type="button" class="terminal-chip" data-cmd="cat about.txt">
-            cat about.txt
-        </button>
-        <button type="button" class="terminal-chip" data-cmd="cat skills.txt">
-            cat skills.txt
-        </button>
-        <button
-            type="button"
-            class="terminal-chip"
-            data-cmd="cat experience/tesla.txt"
-        >
-            cat experience/tesla.txt
-        </button>
-        <button type="button" class="terminal-chip" data-cmd="ls projects">
-            ls projects
-        </button>
-        <button
-            type="button"
-            class="terminal-chip"
-            data-cmd="cat projects/roco.txt"
-        >
-            cat projects/roco.txt
-        </button>
-        <button
-            type="button"
-            class="terminal-chip"
-            data-cmd="cat projects/fil.txt"
-        >
-            cat projects/fil.txt
-        </button>
-        <button type="button" class="terminal-chip" data-cmd="clear">
-            clear
-        </button>
     </div>
 </div>
 <script src="{{ url_for('static', filename='js/xterm.js') }}"></script>
@@ -389,20 +348,6 @@
     }
 
     term.write(getPrompt());
-
-    document.querySelectorAll(".terminal-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const cmd = btn.getAttribute("data-cmd");
-            input = cmd;
-            updateInputLine();
-            term.write("\r\n");
-            history.push(cmd);
-            historyIndex = history.length;
-            input = "";
-            runCommand(cmd);
-            term.focus();
-        });
-    });
 
     term.onData((data) => {
         if (data === "\x0c") {
