@@ -5,17 +5,18 @@ let wake;
 let shell;
 let editor;
 let lastLine = "";
+// Invisible marker at the start of PS1, so the prompt cache ignores editor output.
+const PROMPT = "\x1b[?2004h";
 let written = 0;
 const output = [];
 const decoder = new TextDecoder();
 function flush() {
     if (!output.length) return;
     const text = decoder.decode(new Uint8Array(output), { stream: true });
-    // A clear-screen command homes the cursor without emitting a newline.
-    lastLine = (lastLine + text)
-        .split(/\n|\x1b\[H/)
-        .pop()
-        .slice(-2048);
+    // Cache only the latest prompt, using the invisible PS1 marker.
+    lastLine = (lastLine + text).slice(-4096);
+    const start = lastLine.lastIndexOf(PROMPT);
+    if (start >= 0) lastLine = lastLine.slice(start);
     postMessage({ text });
     output.length = 0;
 }
