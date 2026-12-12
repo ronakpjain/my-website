@@ -18,7 +18,7 @@ python freeze.py
 Remove `.wasm-build/zsh-5.9.2/` to reconfigure after changing toolchains.
 
 The terminal starts an interactive Zsh in a browser worker. Try `help`,
-`echo $ZSH_VERSION`, or `mandelbrot`. `static/zshrc` sets the prompt and
+`echo $ZSH_VERSION`, or `mandelbrot`. `static/zshrc.txt` sets the prompt and
 portfolio commands. `terminal/programs.c` adds two C builtins. Files and
 shell state last until reload. External processes and pipelines that
 require `fork()` are unavailable.

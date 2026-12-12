@@ -85,7 +85,10 @@ onmessage = async ({ data }) => {
     }
     const home = "/home/you";
     const [rc, files] = await Promise.all([
-        fetch("../zshrc").then((response) => response.text()),
+        fetch("../zshrc.txt").then((response) => {
+            if (!response.ok) throw new Error("Cannot load .zshrc");
+            return response.text();
+        }),
         fetch("../portfolio.json").then((response) => response.json()),
     ]);
     await createZsh({
