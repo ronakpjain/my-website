@@ -4,6 +4,31 @@
     href="{{ url_for('static', filename='styles/xterm.css') }}"
 />
 <div class="terminal-shell">
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        type="application/wasm"
+        href="{{ url_for('static', filename='zsh.wasm') }}"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="{{ url_for('static', filename='zsh.js') }}"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="{{ url_for('static', filename='zshrc.txt') }}"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="{{ url_for('static', filename='portfolio.json') }}"
+    />
     <p class="terminal-help">
         Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
         commands
