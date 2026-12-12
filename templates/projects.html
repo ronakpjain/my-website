@@ -23,21 +23,21 @@
             <p class="project-meta">November 2026 &ndash; Present</p>
             <ul>
                 <li>
-                    Built a dual-hart RV32IMA SoC in SystemVerilog for the
-                    Lattice ECP5, with coherent caches and Sv32 virtual
-                    memory.
+                    Two RV32IMA cores run at 48 MHz on a Lattice ECP5 FPGA. An
+                    AXI bridge connects them to a 96 MHz SDRAM controller.
                 </li>
                 <li>
-                    Wrote a C compiler, assembler and linker in C++20. The
-                    compiler vectorizes counted loops.
+                    Each core has a five-stage pipeline, a coherent write-back
+                    data cache and Sv32 virtual memory.
                 </li>
                 <li>
-                    Built a supervisor kernel with user isolation, a RAM
-                    filesystem and an in-guest C compiler.
+                    A custom C compiler vectorizes counted loops. The
+                    assembler and linker produce binaries without an external
+                    RISC-V toolchain.
                 </li>
                 <li>
-                    Tested the simulated system against a C11 model using
-                    Verilator.
+                    The OS runs on both cores and lets users edit, compile and
+                    run C programs from the shell.
                 </li>
             </ul>
             <div class="project-tags">
@@ -64,16 +64,16 @@
             <p class="project-meta">July 2026 &ndash; Present</p>
             <ul>
                 <li>
-                    Built a C++20 emulator that runs unmodified STM32G474
-                    firmware without a physical board.
+                    Runs unmodified STM32G474 firmware on a host computer,
+                    including interrupt handlers and peripheral drivers.
                 </li>
                 <li>
-                    Modeled Cortex-M4F exceptions, timers, DMA and FDCAN.
-                    Scheduled multiple boards on virtual CAN buses.
+                    Simulates multiple boards on a shared CAN or CAN FD bus so
+                    tests can reproduce the same sequence of events.
                 </li>
                 <li>
-                    Added native JIT execution, GDB debugging and timestamped
-                    traces to reproduce firmware failures.
+                    Lets developers pause firmware in GDB and trace CAN
+                    frames back to the simulated time they were sent.
                 </li>
             </ul>
             <div class="project-tags">
@@ -101,25 +101,26 @@
             <p class="project-meta">September 2024 &ndash; Present</p>
             <ul>
                 <li>
-                    Built a CAN bootloader and DaqApp firmware updater for six
-                    STM32G474 nodes, with CRC checks and recovery after
-                    resets.
+                    DaqApp updates six STM32G474 boards over CAN. Each
+                    bootloader checks the firmware CRC and handles resets
+                    during an update.
                 </li>
                 <li>
-                    Wrote drivers for SPI, ADC, USB, flash and external
-                    interrupts. Added FDCAN support to CANpiler.
+                    CANpiler generates FDCAN code for STM32G4 boards. FIL runs
+                    the firmware against named CAN test scenarios.
                 </li>
                 <li>
-                    Integrated FIL into the firmware build so tests can drive
-                    simulated boards with named CAN scenarios.
+                    Yoctocoupler builds a real-time Linux image for the
+                    Raspberry Pi CM5 with PREEMPT_RT, 1 kHz timers and
+                    integrated kernel drivers for the SPI-to-CAN interface.
                 </li>
             </ul>
             <div class="project-tags">
                 <span class="project-tag">C</span>
                 <span class="project-tag">STM32G4</span>
                 <span class="project-tag">FDCAN</span>
-                <span class="project-tag">CMake</span>
-                <span class="project-tag">GoogleTest</span>
+                <span class="project-tag">Yocto</span>
+                <span class="project-tag">PREEMPT_RT</span>
             </div>
         </a>
 
@@ -139,16 +140,18 @@
             <p class="project-meta">C++20 web server</p>
             <ul>
                 <li>
-                    Built the C++20 web server that serves this site over Unix
-                    sockets or TCP.
+                    Serves static sites over Unix sockets or TCP and caches
+                    static files in memory.
                 </li>
                 <li>
-                    Implemented HTTP/2 multiplexing, flow control and HTTP/1.1
-                    fallback. Added TLS certificate selection by hostname.
+                    Selects TLS certificates by hostname and multiplexes
+                    HTTP/2 requests over a single connection, with HTTP/1.1
+                    fallback.
                 </li>
                 <li>
-                    Built a reverse proxy that routes requests by hostname
-                    and path, with response caching for fixed upstreams.
+                    Routes requests by hostname and path, verifies upstream
+                    TLS certificates and caches responses from fixed
+                    endpoints.
                 </li>
             </ul>
             <div class="project-tags">

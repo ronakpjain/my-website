@@ -191,47 +191,49 @@
                 "roco.txt":
                     "\n\x1b[1;38;2;203;166;247mRoco\x1b[0m\r\n" +
                     "\x1b[38;2;203;166;247m----\x1b[0m\r\n" +
-                    "- Built a dual-hart RV32IMA SoC in SystemVerilog for the Lattice\r\n" +
-                    "  ECP5, with coherent caches and Sv32 virtual memory.\r\n" +
-                    "- Wrote a C compiler, assembler and linker in C++20. The\r\n" +
-                    "  compiler vectorizes counted loops.\r\n" +
-                    "- Built a supervisor kernel with user isolation, a RAM\r\n" +
-                    "  filesystem and an in-guest C compiler.\r\n" +
-                    "- Tested the simulated system against a C11 model using\r\n" +
-                    "  Verilator.\r\n" +
+                    "- Two RV32IMA cores run at 48 MHz on a Lattice ECP5 FPGA. An AXI\r\n" +
+                    "  bridge connects them to a 96 MHz SDRAM controller.\r\n" +
+                    "- Each core has a five-stage pipeline, a coherent write-back\r\n" +
+                    "  data cache and Sv32 virtual memory.\r\n" +
+                    "- A custom C compiler vectorizes counted loops. The assembler\r\n" +
+                    "  and linker produce binaries without an external RISC-V\r\n" +
+                    "  toolchain.\r\n" +
+                    "- The OS runs on both cores and lets users edit, compile and run\r\n" +
+                    "  C programs from the shell.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/roco\x1b[0m\n",
 
                 "fil.txt":
                     "\n\x1b[1;38;2;166;227;161mFIL\x1b[0m\r\n" +
                     "\x1b[38;2;166;227;161m---\x1b[0m\r\n" +
-                    "- Built a C++20 emulator that runs unmodified STM32G474 firmware\r\n" +
-                    "  without a physical board.\r\n" +
-                    "- Modeled Cortex-M4F exceptions, timers, DMA and FDCAN.\r\n" +
-                    "  Scheduled multiple boards on virtual CAN buses.\r\n" +
-                    "- Added native JIT execution, GDB debugging and timestamped\r\n" +
-                    "  traces to reproduce firmware failures.\r\n" +
+                    "- Runs unmodified STM32G474 firmware on a host computer,\r\n" +
+                    "  including interrupt handlers and peripheral drivers.\r\n" +
+                    "- Simulates multiple boards on a shared CAN or CAN FD bus so\r\n" +
+                    "  tests can reproduce the same sequence of events.\r\n" +
+                    "- Lets developers pause firmware in GDB and trace CAN frames\r\n" +
+                    "  back to the simulated time they were sent.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/fil\x1b[0m\n",
 
                 "per.txt":
                     "\n\x1b[1;38;2;156;220;254mPurdue Electric Racing\x1b[0m\r\n" +
                     "\x1b[38;2;156;220;254m----------------------\x1b[0m\r\n" +
-                    "- Built a CAN bootloader and DaqApp firmware updater for six\r\n" +
-                    "  STM32G474 nodes, with CRC checks and recovery after resets.\r\n" +
-                    "- Wrote drivers for SPI, ADC, USB, flash and external\r\n" +
-                    "  interrupts. Added FDCAN support to CANpiler.\r\n" +
-                    "- Integrated FIL into the firmware build so tests can drive\r\n" +
-                    "  simulated boards with named CAN scenarios.\r\n" +
+                    "- DaqApp updates six STM32G474 boards over CAN. Each bootloader\r\n" +
+                    "  checks the firmware CRC and handles resets during an update.\r\n" +
+                    "- CANpiler generates FDCAN code for STM32G4 boards. FIL runs the\r\n" +
+                    "  firmware against named CAN test scenarios.\r\n" +
+                    "- Yoctocoupler builds a real-time Linux image for the Raspberry\r\n" +
+                    "  Pi CM5 with PREEMPT_RT, 1 kHz timers and integrated kernel\r\n" +
+                    "  drivers for the SPI-to-CAN interface.\r\n" +
                     "\x1b[2mGitHub: https://github.com/PurdueElectricRacing/monorepo\x1b[0m\n",
 
                 "ronfire.txt":
                     "\n\x1b[1;38;2;255;184;108mRonfire\x1b[0m\r\n" +
                     "\x1b[38;2;255;184;108m-------\x1b[0m\r\n" +
-                    "- Built the C++20 web server that serves this site over Unix\r\n" +
-                    "  sockets or TCP.\r\n" +
-                    "- Implemented HTTP/2 multiplexing, flow control and HTTP/1.1\r\n" +
-                    "  fallback. Added TLS certificate selection by hostname.\r\n" +
-                    "- Built a reverse proxy that routes requests by hostname and\r\n" +
-                    "  path, with response caching for fixed upstreams.\r\n" +
+                    "- Serves static sites over Unix sockets or TCP and caches\r\n" +
+                    "  static files in memory.\r\n" +
+                    "- Selects TLS certificates by hostname and multiplexes HTTP/2\r\n" +
+                    "  requests over a single connection, with HTTP/1.1 fallback.\r\n" +
+                    "- Routes requests by hostname and path, verifies upstream TLS\r\n" +
+                    "  certificates and caches responses from fixed endpoints.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/ronfire\x1b[0m\n",
             },
         },
