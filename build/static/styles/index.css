@@ -44,6 +44,7 @@ body {
 /* Keep Projects anchored when the first link toggles between Home and Terminal. */
 .nav-left > a:first-child {
     min-inline-size: 8ch;
+    text-align: end;
 }
 
 .nav a:is(:hover, :focus-visible) {
