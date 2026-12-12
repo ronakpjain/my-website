@@ -161,26 +161,12 @@ a:hover {
     overflow: hidden;
 }
 
-.terminal-titlebar {
-    display: flex;
-    align-items: center;
-    padding: 0.6rem 0.9rem 0.15rem;
-    background: #1e1e2e;
-    user-select: none;
-}
-
-.terminal-title {
-    font-size: 0.8rem;
-    color: #fab387;
-    letter-spacing: 0.01em;
-}
-
 #terminal-container {
     width: 100%;
     box-sizing: border-box;
     text-align: left;
     background: #1e1e2e;
-    padding: 0.15rem 0.5rem 0.45rem;
+    padding: 0.4rem 0.5rem;
     overflow-x: auto;
 }
 
@@ -362,10 +348,6 @@ a.project-card:hover .project-link-icon {
 
     .terminal-shell {
         width: 100%;
-    }
-
-    .terminal-title {
-        font-size: 0.7rem;
     }
 
     .title {

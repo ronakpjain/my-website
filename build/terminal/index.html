@@ -39,6 +39,16 @@
             href="/static/fontawesome/css/all.min.css"
         />
         <link
+            rel="icon"
+            type="image/svg+xml"
+            href="/static/images/favicon.svg"
+        />
+        <link
+            rel="icon"
+            href="/static/images/favicon.ico"
+            sizes="any"
+        />
+        <link
             rel="apple-touch-icon"
             sizes="180x180"
             href="/static/images/apple-touch-icon.png"
@@ -86,11 +96,6 @@
         complete &middot; <strong>Ctrl+L</strong> to clear
     </p>
     <div class="terminal-window">
-        <div class="terminal-titlebar">
-            <div id="terminal-title" class="terminal-title">
-                you@Olympus &mdash; ~ &mdash; 76&times;24
-            </div>
-        </div>
         <div id="terminal-container"></div>
     </div>
 </div>
@@ -121,7 +126,6 @@
     });
 
     const container = document.getElementById("terminal-container");
-    const titleEl = document.getElementById("terminal-title");
     const cols = isNarrow ? 54 : 76;
     const rows = 24;
     term.open(container);
@@ -219,13 +223,6 @@
             },
         },
     };
-
-    function updateTitle() {
-        titleEl.textContent =
-            name + "@Olympus — " + cwd + " — " + cols + "×" + rows;
-    }
-
-    updateTitle();
 
     function resolvePath(targetPath) {
         let baseParts = cwd.split("/").filter((p) => p);
@@ -335,7 +332,6 @@
         } else if (cmd === "cd") {
             if (!arg || arg === "~") {
                 cwd = "~";
-                updateTitle();
             } else {
                 const resolved = resolvePath(arg);
                 if (!resolved.node) {
@@ -352,7 +348,6 @@
                     );
                 } else {
                     cwd = resolved.parts.join("/");
-                    updateTitle();
                 }
             }
         } else if (cmd === "cat") {
@@ -383,7 +378,6 @@
                 );
             } else {
                 name = arg;
-                updateTitle();
                 term.writeln("Name changed to " + name);
             }
         } else if (cmd === "pwd") {
