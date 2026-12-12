@@ -95,7 +95,7 @@ a:hover {
     width: 20%;
     aspect-ratio: 1 / 1;
     border: 2px solid #fab387;
-    box-shadow: 0 0 0 5px #1e1e2e, 0 0 0 6px #fab38755;
+    box-shadow: 0 0 0 5px #1e1e2e, 0 0 0 6px #fab387;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -174,7 +174,7 @@ a:hover {
     margin: 0 0 1rem;
     text-align: center;
     font-size: 0.85rem;
-    color: #a6adc8;
+    color: #fab387;
 }
 
 .terminal-shell {
@@ -215,9 +215,9 @@ a.project-card {
     display: flex;
     flex-direction: column;
     background: transparent;
-    color: #cdd6f4;
+    color: #fab387;
     text-decoration: none;
-    border: 1.5px solid rgba(250, 179, 135, 0.45);
+    border: 1.5px solid #fab387;
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
     transition: border-color 0.18s ease, transform 0.18s ease;
@@ -226,7 +226,7 @@ a.project-card {
 a.project-card:hover {
     transform: translateY(-2px);
     opacity: 1 !important;
-    border-color: #fab387;
+    box-shadow: 0 0 0 1px #fab387;
 }
 
 .project-card-header {
@@ -251,7 +251,7 @@ a.project-card:hover h2 {
 }
 
 .project-link-icon {
-    color: #a6adc8;
+    color: #fab387;
     font-size: 0.95rem;
     flex-shrink: 0;
     margin-top: 0.2rem;
@@ -265,7 +265,7 @@ a.project-card:hover .project-link-icon {
 .project-meta {
     margin: 0 0 1rem;
     font-size: 0.78rem;
-    color: #a6adc8;
+    color: #fab387;
 }
 
 .project-card ul {
@@ -280,7 +280,7 @@ a.project-card:hover .project-link-icon {
     margin-bottom: 0.6rem;
     font-size: 0.88rem;
     line-height: 1.6;
-    color: #cdd6f4;
+    color: #fab387;
 }
 
 .project-card li:last-child {
@@ -306,7 +306,7 @@ a.project-card:hover .project-link-icon {
     font-size: 0.72rem;
     color: #fab387;
     background: transparent;
-    border: 1px solid rgba(250, 179, 135, 0.38);
+    border: 1px solid #fab387;
     border-radius: 6px;
     padding: 0.18rem 0.5rem;
 }
@@ -348,10 +348,9 @@ a.project-card:hover .project-link-icon {
     box-sizing: border-box;
     height: auto;
     aspect-ratio: 8.5 / 11;
-    border: 1px solid #fab38766;
+    border: 1px solid #fab387;
     border-radius: 8px;
-    box-shadow: 0 12px 32px #11111b66;
-    background: #11111b;
+    background: #1e1e2e;
 }
 
 .resume-viewer p {
