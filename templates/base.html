@@ -89,19 +89,26 @@
         />
     </head>
     <body>
-        <div class="title">Ronak Jain</div>
-        <div class="nav-bar">
-            <div class="nav nav-left">
-                <a href="{{ url_for(alt_home) }}"
-                    >{{ alt_home.capitalize() }}</a
-                >
-                <a href="{{ url_for('projects') }}">Projects</a>
-            </div>
-            <div class="nav nav-right">
-                {# <a href="{{ url_for('blog') }}">Blog</a> #}
-                <a href="{{ url_for('resume') }}">Resume</a>
-            </div>
-        </div>
+        <header class="site-header">
+            <a class="title" href="{{ url_for('home') }}">Ronak Jain</a>
+            <nav class="nav" aria-label="Main">
+                <a class="view-switch" href="{{ url_for(alt_home) }}">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
+                         stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        {%- if alt_home == 'terminal' %}
+                        <path d="m3 5 5 5-5 5m7 0h7" />
+                        {%- else %}
+                        <path d="M2 9l8-7 8 7M4 8v9h4v-6h4v6h4V8" />
+                        {%- endif %}
+                    </svg>
+                    {{ alt_home.capitalize() }}
+                </a>
+                {%- for page in ['projects', 'resume'] %}
+                <a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ page.capitalize() }}</a>
+                {%- endfor %}
+            </nav>
+        </header>
 
         <div class="content">{% block content %}{% endblock %}</div>
 

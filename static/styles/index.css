@@ -15,40 +15,58 @@ body {
     color: #1e1e2e;
 }
 
-.title {
-    font-size: 2rem;
-    font-weight: bold;
-    margin-top: clamp(0.5rem, 3dvh, 2rem);
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    font-family: "Hack Bold", monospace;
+.site-header {
+    width: min(62rem, calc(100% - 3rem));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(0.75rem, 3dvh, 2rem);
+    border-bottom: 1px solid #fab38733;
 }
 
-.nav-bar {
-    box-sizing: border-box;
-    width: 90%;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 2rem;
-    margin-top: 1rem;
-    font-size: 1rem;
-    flex-wrap: wrap;
+.site-header a {
+    text-decoration: none;
+}
+
+.title {
+    font: 700 clamp(1.4rem, 3vw, 1.8rem) "Hack Bold", monospace;
+    letter-spacing: -0.04em;
 }
 
 .nav {
     display: flex;
-    gap: 2rem;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    font-size: 0.95rem;
 }
 
-/* Keep Projects anchored when the first link toggles between Home and Terminal. */
-.nav-left > a:first-child {
-    min-inline-size: 8ch;
-    text-align: end;
+.nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    box-sizing: border-box;
 }
 
-.nav a:is(:hover, :focus-visible) {
+.nav a:not(.view-switch):is(:hover, :focus-visible, [aria-current]) {
+    text-decoration: underline;
+    text-underline-offset: 0.45em;
     text-decoration-thickness: 2px;
+    opacity: 1;
+}
+
+.view-switch {
+    width: calc(8ch + 3.25rem);
+    gap: 0.5rem;
+    border: 1px solid #fab38780;
+    border-radius: 8px;
+    background: #fab3870d;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.view-switch:is(:hover, :focus-visible) {
+    background: #fab387;
+    color: #1e1e2e;
     opacity: 1;
 }
 
@@ -410,25 +428,23 @@ a:hover {
         font-size: clamp(1.1rem, 4.5vw, 1.5rem);
     }
 
-    .nav-bar {
-        justify-content: center;
-        align-items: center;
-        gap: 1rem;
-        padding: 0;
-        font-size: 0.9rem;
+    .site-header {
+        width: calc(100% - 2rem);
+        flex-direction: column;
+        padding-block: 1rem 0.75rem;
+        gap: 0.75rem;
     }
 
     .nav {
-        gap: 1rem;
-        flex-wrap: wrap;
-        justify-content: center;
+        gap: clamp(0.75rem, 5vw, 1.5rem);
+        font-size: clamp(0.8rem, 3.8vw, 0.9rem);
     }
 
 }
 
 @media (max-height: 520px) {
     .title { font-size: 1.15rem; }
-    .nav-bar { margin-top: 0.5rem; }
+    .site-header { padding-block: 0.4rem; gap: 0.25rem; }
     .site-footer { font-size: 0.625rem; line-height: 1.3; }
     .terminal-help, .resume-header { margin-bottom: 0.4rem; }
 }
