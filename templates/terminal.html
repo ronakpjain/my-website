@@ -12,8 +12,9 @@
         <div id="terminal-container"></div>
     </div>
 </div>
-<script src="{{ url_for('static', filename='js/xterm.js') }}"></script>
-<script>
+<script data-cfasync="false" src="{{ url_for('static', filename='js/xterm.js') }}"></script>
+<script data-cfasync="false" type="module">
+    await window.siteFontsReady;
     const isNarrow = window.innerWidth < 680;
     const term = new Terminal({
         fontFamily: "Hack, monospace",

@@ -4,14 +4,20 @@
         <meta charset="UTF-8" />
         <title>{{ title }} | Ronak Jain</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{{ url_for('static', filename='fonts/Hack-Regular.woff2') }}" />
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{{ url_for('static', filename='fonts/Hack-Bold.woff2') }}" />
         <style>
+            html { background: #1e1e2e; }
+            .fonts-loading body { visibility: hidden; }
             @font-face {
                 font-family: "Hack";
                 src: url("{{ url_for('static', filename='fonts/Hack-Regular.woff2') }}")
                     format("woff2");
                 font-weight: 400;
                 font-style: normal;
-                font-display: swap;
+                font-display: block;
             }
             @font-face {
                 font-family: "Hack Bold";
@@ -19,7 +25,7 @@
                     format("woff2");
                 font-weight: 700;
                 font-style: normal;
-                font-display: swap;
+                font-display: block;
             }
             @font-face {
                 font-family: "Hack Italic";
@@ -27,9 +33,21 @@
                     format("woff2");
                 font-weight: 400;
                 font-style: italic;
-                font-display: swap;
+                font-display: block;
             }
         </style>
+        <script data-cfasync="false">
+            if (document.fonts) {
+                const fonts = [
+                    document.fonts.load('400 16px "Hack"'),
+                    document.fonts.load('700 16px "Hack Bold"'),
+                ];
+                window.siteFontsReady = Promise.allSettled(fonts).then(() => {
+                    document.documentElement.classList.remove("fonts-loading");
+                });
+                document.documentElement.classList.add("fonts-loading");
+            }
+        </script>
         <link
             rel="stylesheet"
             href="{{ url_for('static', filename='styles/index.css') }}"
