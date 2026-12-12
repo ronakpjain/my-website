@@ -5,12 +5,20 @@
 />
 <div class="terminal-shell">
     <p class="terminal-help">
-        <strong>Zsh</strong> &middot; Try <strong>mandelbrot</strong> &middot;
-        <strong>help</strong> for commands &middot; <strong>Tab</strong> to
-        complete
+        Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
+        commands
     </p>
     <div class="terminal-window">
         <div id="terminal-container"></div>
+    </div>
+    <div class="terminal-keys" role="group" aria-label="Terminal keys">
+        <button data-key="escape">Esc</button>
+        <button data-key="tab">Tab</button>
+        <button data-key="colon">:</button>
+        <button data-key="left" aria-label="Left">←</button>
+        <button data-key="up" aria-label="Up">↑</button>
+        <button data-key="down" aria-label="Down">↓</button>
+        <button data-key="right" aria-label="Right">→</button>
     </div>
 </div>
 <script
@@ -57,7 +65,47 @@
         );
     });
     fit.observe(container);
-    term.focus();
+    if (!isNarrow) term.focus();
+    const hint = document.querySelector(".terminal-help");
+    const shellHint = hint.innerHTML;
+    // Browser shortcuts can consume Escape before xterm receives it.
+    hint.addEventListener("pointerdown", (event) => {
+        if (event.target.matches("button")) event.preventDefault();
+    });
+    hint.addEventListener("click", (event) => {
+        if (!editing || !event.target.matches("button")) return;
+        term.focus();
+        handleInput("\x1b");
+    });
+    const keys = {
+        escape: "\x1b",
+        tab: "\t",
+        colon: ":",
+        left: "\x1b[D",
+        right: "\x1b[C",
+        up: "\x1b[A",
+        down: "\x1b[B",
+    };
+    const keyRow = document.querySelector(".terminal-keys");
+    keyRow.addEventListener("pointerdown", (event) => event.preventDefault());
+    keyRow.addEventListener("click", (event) => {
+        const key = keys[event.target.dataset.key];
+        if (!key) return;
+        term.focus();
+        handleInput(key);
+    });
+    if (window.visualViewport) {
+        const fitKeyboard = () => {
+            const height = window.visualViewport.height;
+            document.body.classList.toggle(
+                "keyboard-open",
+                height < window.innerHeight * 0.8,
+            );
+            document.body.style.height = `${height}px`;
+        };
+        window.visualViewport.addEventListener("resize", fitKeyboard);
+        fitKeyboard();
+    }
 
     const now = new Date();
     const timeString = now.toString().split(" ").slice(0, 5).join(" ");
@@ -74,11 +122,20 @@
         line = "",
         cursor = 0;
     let worker,
+        editing = false,
         ready = false,
         prompt = "";
     function start() {
         worker = new Worker(workerURL);
         worker.onmessage = ({ data }) => {
+            if (data.editing !== undefined) {
+                editing = data.editing;
+                term.options.convertEol = !editing;
+                term.write(editing ? "\x1b[?1049h" : "\x1b[?1049l");
+                hint.innerHTML = editing
+                    ? "<strong>i</strong> insert · <button>Esc</button> normal · <strong>:wq</strong> save · <strong>:q!</strong> discard"
+                    : shellHint;
+            }
             if (data.text) term.write(data.text);
             if (data.ready) {
                 ready = true;
@@ -123,7 +180,15 @@
         cursor = position;
     }
 
-    term.onData((data) => {
+    term.onResize(({ cols, rows }) => {
+        if (editing) worker.postMessage({ resize: true, cols, rows });
+    });
+    term.onData(handleInput);
+    function handleInput(data) {
+        if (editing) {
+            worker.postMessage({ keys: data });
+            return;
+        }
         if (data === "\x03") {
             term.writeln("^C");
             if (!ready) {
@@ -173,6 +238,6 @@
                 cursor + data.length,
             );
         }
-    });
+    }
 </script>
 {% endblock %}
