@@ -211,6 +211,7 @@ a:hover {
 
 /* --- Projects page --- */
 .projects-page {
+    justify-content: center;
     gap: min(2cqh, 1rem);
 }
 
@@ -247,16 +248,18 @@ a:hover {
 
 .project-grid {
     min-height: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
+/* Reserve the tallest card's space so switching never moves the picker. */
 .project-grid:has(:target) .project-card:not(:target),
 .project-grid:not(:has(:target)) .project-card:not(:first-child) {
-    display: none;
+    visibility: hidden;
 }
 
 a.project-card {
+    grid-area: 1 / 1;
     overflow: auto;
     display: flex;
     flex-direction: column;
