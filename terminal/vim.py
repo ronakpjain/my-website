@@ -34,6 +34,10 @@ def build_vim(root, cache):
             "vim_cv_uname_output=Emscripten", "ac_cv_func_tgetent=no",
             "vim_cv_terminfo=no", "CFLAGS=-Os", f"LIBS={bridge}",
         ], cwd=src, check=True)
+    # Enable Vim's native mode-dependent cursor sequences in the tiny build.
+    features = src / "feature.h"
+    if not features.read_text().startswith("#define CURSOR_SHAPE"):
+        features.write_text("#define CURSOR_SHAPE\n" + features.read_text())
     # Replace blocking terminal waits and window-size ioctls with the xterm bridge.
     unix = src / "os_unix.c"
     code = unix.read_text()
