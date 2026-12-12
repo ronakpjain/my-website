@@ -85,7 +85,7 @@
                 prompt = data.prompt;
             }
             if (data.exit) window.location.href = "{{ url_for('home') }}";
-            if (data.matches && line === data.line) {
+            if (ready && data.matches && line === data.line) {
                 if (data.matches.length === 1)
                     edit(line + data.matches[0].slice(data.word.length));
                 else if (data.matches.length > 1) {
@@ -101,10 +101,24 @@
     start();
 
     function edit(next, position = next.length) {
-        if (cursor) term.write(`\x1b[${cursor}D`);
-        term.write("\x1b[K" + next);
-        if (position < next.length)
-            term.write(`\x1b[${next.length - position}D`);
+        // xterm delays wrapping until the first character on the next row.
+        const width = prompt.replace(/\x1b\[[0-9;]*m/g, "").length;
+        const row = (n) => Math.max(0, Math.floor((width + n - 1) / term.cols));
+        const up = (n) => (n ? `\x1b[${n}A` : "");
+        if (
+            cursor === line.length &&
+            position === next.length &&
+            next.startsWith(line)
+        ) {
+            term.write(next.slice(cursor));
+        } else {
+            term.write(up(row(cursor)) + "\r\x1b[J" + prompt + next);
+            if (position < next.length) {
+                const target = Math.floor((width + position) / term.cols);
+                const col = (width + position) % term.cols;
+                term.write(up(row(next.length) - target) + `\x1b[${col + 1}G`);
+            }
+        }
         line = next;
         cursor = position;
     }
@@ -124,6 +138,7 @@
         }
         if (!ready) return;
         if (data === "\r") {
+            if (cursor !== line.length) edit(line);
             term.write("\r\n");
             worker.postMessage({ line, cols: term.cols, rows: term.rows });
             if (line.trim()) history.push(line);

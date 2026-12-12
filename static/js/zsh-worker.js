@@ -4,6 +4,7 @@ let input = [];
 let wake;
 let shell;
 let lastLine = "";
+let written = 0;
 const output = [];
 const decoder = new TextDecoder();
 function flush() {
@@ -15,6 +16,14 @@ function flush() {
 }
 function write(byte) {
     if (byte == null) return flush();
+    // Keep runaway loops from flooding the main thread before Ctrl+C.
+    if (++written > 262144) {
+        if (written === 262145) {
+            flush();
+            postMessage({ text: "\n[output truncated]\n" });
+        }
+        return;
+    }
     output.push(byte);
     if (output.length >= 4096) flush();
 }
@@ -65,9 +74,12 @@ onmessage = async ({ data }) => {
         return;
     }
     if (data.line !== undefined) {
+        written = 0;
         Object.assign(shell, { cols: data.cols, rows: data.rows });
         lastLine = "";
-        input.push(...new TextEncoder().encode(data.line + "\n"));
+        input = Array.from(
+            new TextEncoder().encode(data.line + "\n"),
+        ).reverse();
         wake?.();
         return;
     }
@@ -80,7 +92,7 @@ onmessage = async ({ data }) => {
         locateFile: (file) => "../" + file,
         thisProgram: "zsh",
         arguments: ["-i", "+m", "+Z"],
-        stdin: () => input.shift() ?? null,
+        stdin: () => input.pop() ?? null,
         stdout: write,
         stderr: write,
         hasInput: () => input.length > 0,
