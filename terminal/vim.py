@@ -73,7 +73,12 @@ def build_vim(root, cache):
     for name in ("version.c", "version.h"):
         version = src / name
         original = version.read_text()
-        modified = original.replace("VIM - Vi IMproved", "VIM - Modified for WebAssembly")
+        modified = (
+            original.replace("VIM - Vi IMproved", "VIM - Modified for WebAssembly")
+            # Pin the build stamp so repeated freezes produce the same binary.
+            .replace("__DATE__", '"WebAssembly"')
+            .replace("__TIME__", '""')
+        )
         if modified != original:
             version.write_text(modified)
     # Relink when patch sources change; feature.h itself triggers recompiles.
