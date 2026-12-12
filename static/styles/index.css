@@ -99,7 +99,6 @@ a:hover {
     width: min(240px, 65cqw, 54cqh);
     aspect-ratio: 1 / 1;
     border: 2px solid #fab387;
-    box-shadow: 0 0 0 5px #1e1e2e, 0 0 0 6px #fab387;
     border-radius: 50%;
     display: flex;
     align-items: center;
