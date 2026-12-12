@@ -211,11 +211,11 @@ a:hover {
 
 /* --- Projects page --- */
 .projects-page {
-    justify-content: center;
     gap: min(2cqh, 1rem);
 }
 
 .project-picker {
+    flex: none;
     display: flex;
     justify-content: center;
     font-size: clamp(0.8rem, 3.5cqw, 1rem);
