@@ -1,5 +1,11 @@
 {% extends "base.html" %} {% block content %}
 <main class="projects-page">
+    <nav class="project-picker" aria-label="Choose a project">
+        <a href="#roco">Roco</a>
+        <a href="#fil">FIL</a>
+        <a href="#per" aria-label="Purdue Electric Racing">PER</a>
+        <a href="#ronfire">Ronfire</a>
+    </nav>
     <div class="project-grid">
         <a
             id="roco"
@@ -17,32 +23,28 @@
             <p class="project-meta">November 2026 &ndash; Present</p>
             <ul>
                 <li>
-                    Five-stage pipelined RV32IMA processor in SystemVerilog for
-                    a Lattice ECP5 FPGA with vector/atomic units, bimodal
-                    prediction, and M/S/U privilege + Sv32 virtual memory
+                    Built a dual-hart RV32IMA SoC in SystemVerilog for the
+                    Lattice ECP5, with coherent caches and Sv32 virtual
+                    memory.
                 </li>
                 <li>
-                    Full SoC routed at 72 MHz with write-back caches, arbitrated
-                    SDRAM controller, memory-mapped peripherals, and a
-                    CRC-checked UART bootloader
+                    Wrote a C compiler, assembler and linker in C++20. The
+                    compiler vectorizes counted loops.
                 </li>
                 <li>
-                    From-scratch C++20 C compiler, assembler, and linker
-                    emitting RV32IMA binaries; validated with 118 RISC-V ISA
-                    tests and 1.4 CPI on warmed dependency loops
+                    Built a supervisor kernel with user isolation, a RAM
+                    filesystem and an in-guest C compiler.
                 </li>
                 <li>
-                    Custom PCB sharing one USB-C port through a hub for
-                    JTAG/UART and a synchronous FIFO bridge, plus a full-speed
-                    USB-A host port and power-isolated buses
+                    Tested the simulated system against a C11 model using
+                    Verilator.
                 </li>
             </ul>
             <div class="project-tags">
                 <span class="project-tag">SystemVerilog</span>
                 <span class="project-tag">RISC-V</span>
-                <span class="project-tag">ECP5 FPGA</span>
                 <span class="project-tag">C++20</span>
-                <span class="project-tag">PCB</span>
+                <span class="project-tag">Verilator</span>
             </div>
         </a>
 
@@ -62,31 +64,23 @@
             <p class="project-meta">July 2026 &ndash; Present</p>
             <ul>
                 <li>
-                    C++20 instruction-level STM32G4/Cortex-M4F emulator running
-                    real ARM ELF firmware with Thumb decoding, exceptions,
-                    memory, and clocked peripherals
+                    Built a C++20 emulator that runs unmodified STM32G474
+                    firmware without a physical board.
                 </li>
                 <li>
-                    Deterministic discrete-event engine simulating six boards
-                    over virtual FDCAN with live CAN injection, timestamped
-                    tracing, and parallel scheduler lanes
+                    Modeled Cortex-M4F exceptions, timers, DMA and FDCAN.
+                    Scheduled multiple boards on virtual CAN buses.
                 </li>
                 <li>
-                    Cross-platform AArch64/x86-64 JIT compiler with speculative
-                    execution and reversible memory transactions reaching
-                    4.8&times; real-time on a 194M-instruction workload
-                </li>
-                <li>
-                    GDB remote-protocol server (breakpoints, watchpoints, flash
-                    programming, semihosting) validated against ST-Link hardware
-                    and differential tests
+                    Added native JIT execution, GDB debugging and timestamped
+                    traces to reproduce firmware failures.
                 </li>
             </ul>
             <div class="project-tags">
                 <span class="project-tag">C++20</span>
                 <span class="project-tag">Cortex-M4F</span>
                 <span class="project-tag">JIT</span>
-                <span class="project-tag">FDCAN</span>
+                <span class="project-tag">CAN FD</span>
                 <span class="project-tag">GDB</span>
             </div>
         </a>
@@ -107,32 +101,25 @@
             <p class="project-meta">September 2024 &ndash; Present</p>
             <ul>
                 <li>
-                    Architected a CAN bootloader and DaqApp update workflow for
-                    six STM32G474 nodes with generated transports, CRC/vector
-                    validation, metadata commits, and reset-safe recovery
+                    Built a CAN bootloader and DaqApp firmware updater for six
+                    STM32G474 nodes, with CRC checks and recovery after
+                    resets.
                 </li>
                 <li>
-                    Implemented STM32G4 HALs for flash, ADC, USB, SPI, and USART
-                    with DMA-backed transfers, input validation, and dedicated
-                    hardware test targets
+                    Wrote drivers for SPI, ADC, USB, flash and external
+                    interrupts. Added FDCAN support to CANpiler.
                 </li>
                 <li>
-                    Expanded the CAN library for FDCAN routing, filtering, and
-                    standard/extended IDs, backed by CMake, GoogleTest/CTest,
-                    sanitizers, coverage, and GitHub Actions
-                </li>
-                <li>
-                    Configured a Yocto/KAS Raspberry Pi CM5 PREEMPT_RT image
-                    with 1 kHz timers, PPS support, and automated cached WIC
-                    builds in CI
+                    Integrated FIL into the firmware build so tests can drive
+                    simulated boards with named CAN scenarios.
                 </li>
             </ul>
             <div class="project-tags">
                 <span class="project-tag">C</span>
                 <span class="project-tag">STM32G4</span>
-                <span class="project-tag">FreeRTOS</span>
                 <span class="project-tag">FDCAN</span>
-                <span class="project-tag">Yocto / KAS</span>
+                <span class="project-tag">CMake</span>
+                <span class="project-tag">GoogleTest</span>
             </div>
         </a>
 
@@ -149,27 +136,26 @@
                     <i class="fa-brands fa-github"></i> &#8599;
                 </span>
             </div>
-            <p class="project-meta">Rust HTTP Server &amp; TLS Ingress</p>
+            <p class="project-meta">C++20 web server</p>
             <ul>
-                <li>Custom HTTP server in Rust with Tokio for async I/O</li>
                 <li>
-                    Serves static files, TLS ingress, and plugin-backed routes
-                    powering this site
+                    Built the C++20 web server that serves this site over Unix
+                    sockets or TCP.
                 </li>
                 <li>
-                    Includes a compiled-in plugin system with a reverse proxy
-                    for fixed upstream endpoints (like my live resume PDF)
+                    Implemented HTTP/2 multiplexing, flow control and HTTP/1.1
+                    fallback. Added TLS certificate selection by hostname.
                 </li>
                 <li>
-                    Handles config validation, caching, range requests, and
-                    security checks for production deployment
+                    Built a cached proxy that fetches this site’s resume PDF
+                    from the latest GitHub release.
                 </li>
             </ul>
             <div class="project-tags">
-                <span class="project-tag">Rust</span>
-                <span class="project-tag">Tokio</span>
-                <span class="project-tag">HTTP / TLS</span>
-                <span class="project-tag">Reverse Proxy</span>
+                <span class="project-tag">C++20</span>
+                <span class="project-tag">HTTP/2</span>
+                <span class="project-tag">TLS</span>
+                <span class="project-tag">Unix sockets</span>
             </div>
         </a>
     </div>

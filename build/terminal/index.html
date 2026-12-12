@@ -126,10 +126,19 @@
     });
 
     const container = document.getElementById("terminal-container");
-    const cols = isNarrow ? 54 : 76;
-    const rows = 24;
     term.open(container);
-    term.resize(cols, rows);
+    const screen = container.querySelector(".xterm-screen");
+    const fit = new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        const cellWidth = screen.offsetWidth / term.cols;
+        const cellHeight = screen.offsetHeight / term.rows;
+        if (!cellWidth || !cellHeight) return;
+        term.resize(
+            Math.max(2, Math.floor(width / cellWidth)),
+            Math.max(1, Math.floor(height / cellHeight)),
+        );
+    });
+    fit.observe(container);
     term.focus();
 
     const now = new Date();
@@ -182,43 +191,47 @@
                 "roco.txt":
                     "\n\x1b[1;38;2;203;166;247mRoco\x1b[0m\r\n" +
                     "\x1b[38;2;203;166;247m----\x1b[0m\r\n" +
-                    "- 5-stage pipelined RV32IMA CPU in SystemVerilog on\r\n" +
-                    "  Lattice ECP5 FPGA with vector/atomic units & Sv32 MMU\r\n" +
-                    "- 72 MHz SoC with write-back caches, SDRAM controller,\r\n" +
-                    "  and CRC-checked UART bootloader (118 ISA tests, 1.4 CPI)\r\n" +
-                    "- From-scratch C++20 C compiler, assembler, and linker\r\n" +
-                    "- Custom USB-C hub PCB with JTAG/UART, FIFO & USB-A host\r\n" +
+                    "- Built a dual-hart RV32IMA SoC in SystemVerilog for the Lattice\r\n" +
+                    "  ECP5, with coherent caches and Sv32 virtual memory.\r\n" +
+                    "- Wrote a C compiler, assembler and linker in C++20. The\r\n" +
+                    "  compiler vectorizes counted loops.\r\n" +
+                    "- Built a supervisor kernel with user isolation, a RAM\r\n" +
+                    "  filesystem and an in-guest C compiler.\r\n" +
+                    "- Tested the simulated system against a C11 model using\r\n" +
+                    "  Verilator.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/roco\x1b[0m\n",
 
                 "fil.txt":
                     "\n\x1b[1;38;2;166;227;161mFIL\x1b[0m\r\n" +
                     "\x1b[38;2;166;227;161m---\x1b[0m\r\n" +
-                    "- C++20 instruction-level STM32G4/Cortex-M4F emulator\r\n" +
-                    "  running real ARM ELF firmware and clocked peripherals\r\n" +
-                    "- Deterministic discrete-event engine simulating 6 boards\r\n" +
-                    "  over virtual FDCAN with live injection & tracing\r\n" +
-                    "- AArch64/x86-64 JIT with speculative execution reaching\r\n" +
-                    "  4.8x real-time on a 194M-instruction workload\r\n" +
-                    "- GDB remote server validated against ST-Link hardware\r\n" +
+                    "- Built a C++20 emulator that runs unmodified STM32G474 firmware\r\n" +
+                    "  without a physical board.\r\n" +
+                    "- Modeled Cortex-M4F exceptions, timers, DMA and FDCAN.\r\n" +
+                    "  Scheduled multiple boards on virtual CAN buses.\r\n" +
+                    "- Added native JIT execution, GDB debugging and timestamped\r\n" +
+                    "  traces to reproduce firmware failures.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/fil\x1b[0m\n",
 
                 "per.txt":
                     "\n\x1b[1;38;2;156;220;254mPurdue Electric Racing\x1b[0m\r\n" +
                     "\x1b[38;2;156;220;254m----------------------\x1b[0m\r\n" +
-                    "- CAN bootloader & DaqApp update flow for 6 STM32G474\r\n" +
-                    "  nodes with CRC validation and reset-safe recovery\r\n" +
-                    "- DMA-backed STM32G4 HALs (flash, ADC, USB, SPI, USART)\r\n" +
-                    "- FDCAN library + GoogleTest/CTest, sanitizers & CI\r\n" +
-                    "- Yocto/KAS RPi CM5 PREEMPT_RT image w/ 1 kHz timers\r\n" +
+                    "- Built a CAN bootloader and DaqApp firmware updater for six\r\n" +
+                    "  STM32G474 nodes, with CRC checks and recovery after resets.\r\n" +
+                    "- Wrote drivers for SPI, ADC, USB, flash and external\r\n" +
+                    "  interrupts. Added FDCAN support to CANpiler.\r\n" +
+                    "- Integrated FIL into the firmware build so tests can drive\r\n" +
+                    "  simulated boards with named CAN scenarios.\r\n" +
                     "\x1b[2mGitHub: https://github.com/PurdueElectricRacing/monorepo\x1b[0m\n",
 
                 "ronfire.txt":
                     "\n\x1b[1;38;2;255;184;108mRonfire\x1b[0m\r\n" +
                     "\x1b[38;2;255;184;108m-------\x1b[0m\r\n" +
-                    "- Custom HTTP server & TLS ingress in Rust with Tokio\r\n" +
-                    "- Compiled-in plugin system with reverse proxy for fixed\r\n" +
-                    "  upstream endpoints (serving my live resume PDF)\r\n" +
-                    "- Config validation, caching, ranges & security checks\r\n" +
+                    "- Built the C++20 web server that serves this site over Unix\r\n" +
+                    "  sockets or TCP.\r\n" +
+                    "- Implemented HTTP/2 multiplexing, flow control and HTTP/1.1\r\n" +
+                    "  fallback. Added TLS certificate selection by hostname.\r\n" +
+                    "- Built a cached proxy that fetches this site's resume PDF from\r\n" +
+                    "  the latest GitHub release.\r\n" +
                     "\x1b[2mGitHub: https://github.com/ronakpjain/ronfire\x1b[0m\n",
             },
         },

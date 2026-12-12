@@ -3,7 +3,8 @@ body {
     background: #1e1e2e;
     font-family: "Hack", monospace;
     color: #fab387;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -17,7 +18,7 @@ body {
 .title {
     font-size: 2rem;
     font-weight: bold;
-    margin-top: 2rem;
+    margin-top: clamp(0.5rem, 3dvh, 2rem);
     position: relative;
     z-index: 1;
     text-align: center;
@@ -62,10 +63,14 @@ a:hover {
 }
 
 .content {
-    margin-top: 2rem;
+    flex: 1;
+    min-height: 0;
+    margin-block: min(3dvh, 2rem) 0.5rem;
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
-    width: 100%;
+    width: calc(100% - 2rem);
+    container-type: size;
 }
 
 .content.blog {
@@ -80,7 +85,6 @@ a:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 5%;
     text-align: center;
     max-width: 100%;
 }
@@ -92,7 +96,7 @@ a:hover {
 }
 
 .profile-pic {
-    width: 20%;
+    width: min(240px, 65cqw, 54cqh);
     aspect-ratio: 1 / 1;
     border: 2px solid #fab387;
     box-shadow: 0 0 0 5px #1e1e2e, 0 0 0 6px #fab387;
@@ -103,8 +107,6 @@ a:hover {
     font-family: "Hack", monospace;
     font-size: 1rem;
     margin-bottom: 3%;
-    min-width: 240px;
-    min-height: 240px;
 }
 
 .profile-pic img {
@@ -150,7 +152,7 @@ a:hover {
 
 .site-footer {
     margin-top: auto;
-    padding: clamp(1rem, 2vh, 2rem);
+    padding: min(2dvh, 1rem) 1rem;
     text-align: center;
     font-size: 0.7rem;
     line-height: 1.7;
@@ -177,12 +179,21 @@ a:hover {
     color: #fab387;
 }
 
+.terminal-shell, .resume-page, .projects-page {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 48rem);
+    height: 100%;
+    min-height: 0;
+}
+
 .terminal-shell {
-    width: min(760px, calc(100vw - 2rem));
-    margin: 0.5rem auto 2.5rem;
+    max-height: 32rem;
 }
 
 .terminal-window {
+    flex: 1;
+    min-height: 0;
     background: #1e1e2e;
     border: 2px solid #fab387;
     border-radius: 12px;
@@ -191,42 +202,76 @@ a:hover {
 
 #terminal-container {
     width: 100%;
+    height: 100%;
     box-sizing: border-box;
     text-align: left;
     background: #1e1e2e;
-    padding: 0.4rem 0.5rem;
-    overflow-x: auto;
+    padding: min(2cqh, 1rem) min(3cqw, 1rem);
 }
 
 /* --- Projects page --- */
 .projects-page {
-    width: min(1100px, calc(100vw - 3rem));
-    margin: 0.5rem auto 3rem;
+    justify-content: center;
+    gap: min(2cqh, 1rem);
+}
+
+.project-picker {
+    display: flex;
+    justify-content: center;
+    font-size: clamp(0.8rem, 3.5cqw, 1rem);
+}
+
+.project-picker a {
+    padding: 0.55rem min(2.5cqw, 1rem);
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+#roco, .project-picker [href="#roco"] { --accent: #cba6f7; }
+#fil, .project-picker [href="#fil"] { --accent: #a6e3a1; }
+#per, .project-picker [href="#per"] { --accent: #9cdcfe; }
+#ronfire, .project-picker [href="#ronfire"] { --accent: #fab387; }
+
+.project-picker a {
+    color: var(--accent);
+}
+
+.projects-page:not(:has(:target)) [href="#roco"],
+.projects-page:has(#roco:target) [href="#roco"],
+.projects-page:has(#fil:target) [href="#fil"],
+.projects-page:has(#per:target) [href="#per"],
+.projects-page:has(#ronfire:target) [href="#ronfire"] {
+    background: var(--accent);
+    color: #1e1e2e;
 }
 
 .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.project-grid:has(:target) .project-card:not(:target),
+.project-grid:not(:has(:target)) .project-card:not(:first-child) {
+    display: none;
 }
 
 a.project-card {
+    overflow: auto;
     display: flex;
     flex-direction: column;
-    background: transparent;
-    color: #fab387;
+    background: #242436;
+    color: var(--accent);
     text-decoration: none;
-    border: 1.5px solid #fab387;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, #1e1e2e);
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
-    transition: border-color 0.18s ease, transform 0.18s ease;
+    transition: border-color 0.18s ease;
 }
 
 a.project-card:hover {
-    transform: translateY(-2px);
     opacity: 1 !important;
-    box-shadow: 0 0 0 1px #fab387;
+    border-color: var(--accent);
 }
 
 .project-card-header {
@@ -241,7 +286,7 @@ a.project-card:hover {
     margin: 0;
     font-size: 1.3rem;
     font-family: "Hack Bold", monospace;
-    color: #fab387;
+    color: inherit;
     line-height: 1.3;
 }
 
@@ -251,7 +296,7 @@ a.project-card:hover h2 {
 }
 
 .project-link-icon {
-    color: #fab387;
+    color: #a6adc8;
     font-size: 0.95rem;
     flex-shrink: 0;
     margin-top: 0.2rem;
@@ -259,13 +304,13 @@ a.project-card:hover h2 {
 }
 
 a.project-card:hover .project-link-icon {
-    color: #fab387;
+    color: var(--accent);
 }
 
 .project-meta {
     margin: 0 0 1rem;
     font-size: 0.78rem;
-    color: #fab387;
+    color: #a6adc8;
 }
 
 .project-card ul {
@@ -280,7 +325,7 @@ a.project-card:hover .project-link-icon {
     margin-bottom: 0.6rem;
     font-size: 0.88rem;
     line-height: 1.6;
-    color: #fab387;
+    color: #cdd6f4;
 }
 
 .project-card li:last-child {
@@ -291,7 +336,7 @@ a.project-card:hover .project-link-icon {
     content: "▸";
     position: absolute;
     left: 0;
-    color: #fab387;
+    color: var(--accent);
 }
 
 .project-tags {
@@ -304,16 +349,16 @@ a.project-card:hover .project-link-icon {
 
 .project-tag {
     font-size: 0.72rem;
-    color: #fab387;
-    background: transparent;
-    border: 1px solid #fab387;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
     border-radius: 6px;
     padding: 0.18rem 0.5rem;
 }
 
 .resume-page {
-    width: min(48rem, calc(100vw - 2rem));
-    margin: 0 auto 2rem;
+    width: min(100%, 48rem, max(20rem, 74cqh));
+    justify-content: center;
 }
 
 .resume-header {
@@ -346,8 +391,8 @@ a.project-card:hover .project-link-icon {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    height: auto;
-    aspect-ratio: 8.5 / 11;
+    height: min(100%, 130cqw);
+    min-height: 0;
     border: 1px solid #fab387;
     border-radius: 8px;
     background: #1e1e2e;
@@ -358,44 +403,14 @@ a.project-card:hover .project-link-icon {
     text-align: center;
 }
 
-.xterm {
-    padding: 12px;
-}
-
 .xterm .xterm-viewport {
     overflow-y: hidden !important;
 }
 
 /* --- Responsive tweaks for tablet & mobile --- */
-@media (max-width: 860px) {
-    .project-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .projects-page {
-        width: min(640px, calc(100vw - 2rem));
-    }
-}
-
 @media (max-width: 600px) {
-    .content {
-        width: calc(100% - 2rem);
-    }
-
-    .projects-page {
-        width: 100%;
-    }
-
     a.project-card {
-        padding: 1.25rem 1.25rem;
-    }
-
-    .terminal-shell {
-        width: 100%;
-    }
-
-    .title {
-        margin-top: 1.5rem;
+        padding: 1rem;
     }
 
     .title,
@@ -404,10 +419,10 @@ a.project-card:hover .project-link-icon {
     }
 
     .nav-bar {
-        flex-direction: column;
+        justify-content: center;
         align-items: center;
         gap: 1rem;
-        padding: 0 1rem;
+        padding: 0;
         font-size: 0.9rem;
     }
 
@@ -417,4 +432,36 @@ a.project-card:hover .project-link-icon {
         justify-content: center;
     }
 
+}
+
+@media (max-height: 520px) {
+    .title { font-size: 1.15rem; }
+    .nav-bar { margin-top: 0.5rem; }
+    .site-footer { font-size: 0.625rem; line-height: 1.3; }
+    .terminal-help, .resume-header { margin-bottom: 0.4rem; }
+}
+
+@container (max-height: 310px) and (min-width: 460px) {
+    .home-container {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 1.5rem;
+    }
+    .profile-pic {
+        grid-row: span 2;
+        width: min(30cqw, 80cqh);
+        margin: 0;
+    }
+}
+
+@container (max-height: 550px) {
+    a.project-card { padding: 0.75rem; }
+    .project-card h2 { font-size: 1rem; }
+    .project-meta, .project-card ul { margin-bottom: 0.4rem; }
+    .project-card li {
+        font-size: 0.8rem;
+        line-height: 1.4;
+        margin-bottom: 0.35rem;
+    }
+    .project-tags { padding-top: 0; }
 }
