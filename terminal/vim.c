@@ -1,5 +1,13 @@
 #include <emscripten.h>
+#include <stdlib.h>
 #include <unistd.h>
+
+// Runs before main, after Emscripten has built environ. Module.ENV assignments
+// in preRun are too late: Vim would start with no TERM and empty t_* strings.
+__attribute__((constructor)) static void browser_env(void) {
+    setenv("TERM", "xterm", 1);
+    setenv("HOME", "/home/you", 1);
+}
 
 // configure probes for a system termcap library even though Vim contains
 // its own xterm description. Leave HAVE_TGETENT unset to select the latter.

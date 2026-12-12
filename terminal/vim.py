@@ -1,4 +1,5 @@
 import hashlib
+import re
 import shutil
 import subprocess
 import tarfile
@@ -34,10 +35,14 @@ def build_vim(root, cache):
             "vim_cv_uname_output=Emscripten", "ac_cv_func_tgetent=no",
             "vim_cv_terminfo=no", "CFLAGS=-Os", f"LIBS={bridge}",
         ], cwd=src, check=True)
-    # Enable Vim's native mode-dependent cursor sequences in the tiny build.
+    # Enable Vim's native mode-dependent cursor sequences and alternate screen
+    # in the small build; both are optional feature.h flags.
     features = src / "feature.h"
-    if not features.read_text().startswith("#define CURSOR_SHAPE"):
-        features.write_text("#define CURSOR_SHAPE\n" + features.read_text())
+    text = features.read_text()
+    for define in ("#define CURSOR_SHAPE", "#define FEAT_XTERM_SAVE"):
+        if not re.search(rf"^{define}\s*$", text, re.MULTILINE):
+            text = f"{define}\n" + text
+    features.write_text(text)
     # Replace blocking terminal waits and window-size ioctls with the xterm bridge.
     unix = src / "os_unix.c"
     code = unix.read_text()
@@ -71,7 +76,17 @@ def build_vim(root, cache):
         modified = original.replace("VIM - Vi IMproved", "VIM - Modified for WebAssembly")
         if modified != original:
             version.write_text(modified)
-    if not (src / "vim.wasm").exists() or not (src / "vim.js").exists() or (src / "vim.js").stat().st_mtime < (root / "terminal/vim.c").stat().st_mtime:
+    # Relink when patch sources change; feature.h itself triggers recompiles.
+    stamp = src / ".browser-build"
+    digest = hashlib.sha256(
+        (root / "terminal/vim.c").read_bytes()
+        + (root / "terminal/vim.py").read_bytes()
+        + features.read_bytes()
+        + unix.read_bytes()
+    ).hexdigest()
+    previous = stamp.read_text() if stamp.exists() else None
+    if previous != digest:
+        stamp.write_text(digest)
         (src / "vim.js").unlink(missing_ok=True)
     subprocess.run([
         "make", "-j6", "vim.js", "VIMTARGET=vim.js", "LINK_AS_NEEDED=yes",
