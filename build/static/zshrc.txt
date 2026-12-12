@@ -60,7 +60,7 @@ grep() {
         done < "$file"
     done
 }
-clear() { print -n '\e[2J\e[H' }
+clear() { print -n '\e[2J\e[3J\e[H' }
 whoami() { print -r -- "$USER" }
 name() {
     setopt localoptions extendedglob
