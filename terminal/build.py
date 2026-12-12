@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,6 +15,11 @@ SHA256 = "36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81"
 
 def build_wasm():
     CACHE.mkdir(exist_ok=True)
+    local_sdk = CACHE / "emsdk/upstream/emscripten"
+    if (local_sdk / "emcc").exists():
+        os.environ["PATH"] = str(local_sdk) + os.pathsep + os.environ["PATH"]
+    if not shutil.which("emcc"):
+        raise SystemExit("Activate Emscripten before freezing (see README.md).")
     archive = CACHE / f"{VERSION}.tar.xz"
     if not archive.exists():
         with urlopen(f"https://www.zsh.org/pub/{archive.name}", timeout=60) as src:
@@ -23,7 +29,7 @@ def build_wasm():
         raise ValueError("Unexpected Zsh archive checksum")
 
     source = CACHE / VERSION
-    if not (source / "config.status").exists():
+    if not (source / "Makefile").exists():
         with tarfile.open(archive) as src:
             src.extractall(CACHE, filter="data")
         host = subprocess.check_output(["sh", "config.guess"], cwd=source, text=True).strip()

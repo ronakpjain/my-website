@@ -1,4 +1,4 @@
-// Zsh runs non-interactively (-fc); the browser handles terminal display.
+// xterm handles display and line editing; Zsh does not need a termcap database.
 static inline int tgetent(char *buf, const char *term) { return 0; }
 static inline int tgetflag(const char *name) { return 0; }
 static inline int tgetnum(const char *name) { return -1; }
