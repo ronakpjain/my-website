@@ -16,9 +16,8 @@
                 <span class="terminal-dot dot-green"></span>
             </div>
             <div id="terminal-title" class="terminal-title">
-                you@Olympus &mdash; ~
+                you@Olympus &mdash; ~ &mdash; 76&times;24
             </div>
-            <div class="terminal-spacer" aria-hidden="true"></div>
         </div>
         <div id="terminal-container"></div>
     </div>
@@ -87,8 +86,10 @@
 
     const container = document.getElementById("terminal-container");
     const titleEl = document.getElementById("terminal-title");
+    const cols = isNarrow ? 54 : 76;
+    const rows = 24;
     term.open(container);
-    term.resize(isNarrow ? 54 : 76, 24);
+    term.resize(cols, rows);
     term.focus();
 
     const now = new Date();
@@ -184,8 +185,11 @@
     };
 
     function updateTitle() {
-        titleEl.textContent = name + "@Olympus — " + cwd;
+        titleEl.textContent =
+            name + "@Olympus — " + cwd + " — " + cols + "×" + rows;
     }
+
+    updateTitle();
 
     function resolvePath(targetPath) {
         let baseParts = cwd.split("/").filter((p) => p);
