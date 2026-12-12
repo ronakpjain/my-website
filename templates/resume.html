@@ -2,11 +2,20 @@
 
 {% block content %}
 <main class="resume-page" aria-labelledby="resume-heading">
-    <h1 id="resume-heading">Resume</h1>
+    <header class="resume-header">
+        <h1 id="resume-heading">Resume</h1>
+        <a class="resume-download" href="/Ronak_Jain_Resume.pdf" download>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                 stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M8 1v9M4 6l4 4 4-4M2 11v3h12v-3" />
+            </svg>
+            Download PDF
+        </a>
+    </header>
     <object
         class="resume-viewer"
         type="application/pdf"
-        data="/Ronak_Jain_Resume.pdf#view=Fit"
+        data="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=FitH"
         title="Ronak Jain resume PDF"
     >
         <p>
