@@ -1,0 +1,62 @@
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".wasm-build"
+STATIC = ROOT / "static"
+VERSION = "zsh-5.9.2"
+SHA256 = "36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81"
+
+
+def build_wasm():
+    CACHE.mkdir(exist_ok=True)
+    archive = CACHE / f"{VERSION}.tar.xz"
+    if not archive.exists():
+        with urlopen(f"https://www.zsh.org/pub/{archive.name}", timeout=60) as src:
+            archive.write_bytes(src.read())
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
+        archive.unlink()
+        raise ValueError("Unexpected Zsh archive checksum")
+
+    source = CACHE / VERSION
+    if not (source / "config.status").exists():
+        with tarfile.open(archive) as src:
+            src.extractall(CACHE, filter="data")
+        host = subprocess.check_output(["sh", "config.guess"], cwd=source, text=True).strip()
+        subprocess.run([
+            "emconfigure", "./configure", f"--build={host}",
+            "--host=wasm32-unknown-emscripten", "--disable-dynamic",
+            "--without-tcsetpgrp", "--disable-dynamic-nss",
+            f"CPPFLAGS=-I{ROOT / 'terminal'}", "CFLAGS=-Os",
+            "ac_cv_search_tgetent=none required", "ac_cv_func_tgetent=yes",
+            "ac_cv_func_setresuid=no", "ac_cv_func_setresgid=no",
+        ], cwd=source, check=True)
+    # Register local commands as builtins: Wasm cannot fork/exec programs.
+    builtin = source / "Src/builtin.c"
+    with tarfile.open(archive) as src:
+        original = src.extractfile(f"{VERSION}/Src/builtin.c").read().decode()
+    modified = original.replace(
+        "/* Builtins in the main executable */",
+        (ROOT / "terminal/programs.c").read_text(),
+    ).replace('    BIN_PREFIX("-", BINF_DASH),', '''    BUILTIN("factor", 0, bin_factor, 1, 1, 0, NULL, NULL),
+    BUILTIN("mandelbrot", 0, bin_mandelbrot, 0, 1, 0, NULL, NULL),
+    BIN_PREFIX("-", BINF_DASH),''')
+    if builtin.read_text() != modified:
+        builtin.write_text(modified)
+    subprocess.run(["make", "prep"], cwd=source, check=True)
+    subprocess.run(["emcc", "-Os", "-c", ROOT / "terminal/input.c",
+                    "-o", source / "Src/browser.o"], check=True)
+    subprocess.run([
+        "make", "-C", "Src", "-j4", "bin", "EXEEXT=.js",
+        "EXTRAZSHOBJS=browser.o",
+        "EXTRA_LDFLAGS=-Os -Wl,--wrap=read -sASYNCIFY -sASYNCIFY_STACK_SIZE=131072 "
+        "-sEXPORTED_RUNTIME_METHODS=FS,ENV -sMODULARIZE -sEXPORT_NAME=createZsh -sENVIRONMENT=worker "
+        "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=2097152",
+    ], cwd=source, check=True)
+    for name in ("zsh.js", "zsh.wasm"):
+        shutil.copyfile(source / "Src" / name, STATIC / name)
+    shutil.copyfile(source / "LICENCE", STATIC / "zsh-license.txt")
