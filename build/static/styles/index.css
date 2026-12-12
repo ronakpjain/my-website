@@ -260,6 +260,9 @@ a:hover {
 
 a.project-card {
     grid-area: 1 / 1;
+    align-self: start;
+    box-sizing: border-box;
+    max-height: 100%;
     overflow: auto;
     display: flex;
     flex-direction: column;
@@ -346,8 +349,6 @@ a.project-card:hover .project-link-icon {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
 }
 
 .project-tag {
@@ -466,5 +467,4 @@ a.project-card:hover .project-link-icon {
         line-height: 1.4;
         margin-bottom: 0.35rem;
     }
-    .project-tags { padding-top: 0; }
 }
