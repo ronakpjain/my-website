@@ -105,7 +105,13 @@
                     {{ alt_home.capitalize() }}
                 </a>
                 {%- for page in ['projects', 'resume'] %}
+                {%- if page == 'resume' and request.endpoint == 'resume' %}
+                <a href="https://github.com/ronakpjain/resume" target="_blank"
+                   rel="noopener noreferrer" aria-label="Resume repository on GitHub (opens in new tab)"
+                   aria-current="page">Resume</a>
+                {%- else %}
                 <a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ page.capitalize() }}</a>
+                {%- endif %}
                 {%- endfor %}
             </nav>
         </header>
