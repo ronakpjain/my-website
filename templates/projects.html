@@ -1,150 +1,177 @@
 {% extends "base.html" %} {% block content %}
+<main class="projects-page">
+    <div class="project-grid">
+        <a
+            id="roco"
+            class="project-card"
+            href="https://github.com/ronakpjain/roco"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <div class="project-card-header">
+                <h2>Roco</h2>
+                <span class="project-link-icon" aria-hidden="true">
+                    <i class="fa-brands fa-github"></i> &#8599;
+                </span>
+            </div>
+            <p class="project-meta">November 2026 &ndash; Present</p>
+            <ul>
+                <li>
+                    Five-stage pipelined RV32IMA processor in SystemVerilog for
+                    a Lattice ECP5 FPGA with vector/atomic units, bimodal
+                    prediction, and M/S/U privilege + Sv32 virtual memory
+                </li>
+                <li>
+                    Full SoC routed at 72 MHz with write-back caches, arbitrated
+                    SDRAM controller, memory-mapped peripherals, and a
+                    CRC-checked UART bootloader
+                </li>
+                <li>
+                    From-scratch C++20 C compiler, assembler, and linker
+                    emitting RV32IMA binaries; validated with 118 RISC-V ISA
+                    tests and 1.4 CPI on warmed dependency loops
+                </li>
+                <li>
+                    Custom PCB sharing one USB-C port through a hub for
+                    JTAG/UART and a synchronous FIFO bridge, plus a full-speed
+                    USB-A host port and power-isolated buses
+                </li>
+            </ul>
+            <div class="project-tags">
+                <span class="project-tag">SystemVerilog</span>
+                <span class="project-tag">RISC-V</span>
+                <span class="project-tag">ECP5 FPGA</span>
+                <span class="project-tag">C++20</span>
+                <span class="project-tag">PCB</span>
+            </div>
+        </a>
 
-<style>
-    .project-grid {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 2rem;
-        width: 100%;
-        margin: 2rem auto;
-        font-size: 1rem;
-    }
+        <a
+            id="fil"
+            class="project-card"
+            href="https://github.com/ronakpjain/fil"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <div class="project-card-header">
+                <h2>FIL</h2>
+                <span class="project-link-icon" aria-hidden="true">
+                    <i class="fa-brands fa-github"></i> &#8599;
+                </span>
+            </div>
+            <p class="project-meta">July 2026 &ndash; Present</p>
+            <ul>
+                <li>
+                    C++20 instruction-level STM32G4/Cortex-M4F emulator running
+                    real ARM ELF firmware with Thumb decoding, exceptions,
+                    memory, and clocked peripherals
+                </li>
+                <li>
+                    Deterministic discrete-event engine simulating six boards
+                    over virtual FDCAN with live CAN injection, timestamped
+                    tracing, and parallel scheduler lanes
+                </li>
+                <li>
+                    Cross-platform AArch64/x86-64 JIT compiler with speculative
+                    execution and reversible memory transactions reaching
+                    4.8&times; real-time on a 194M-instruction workload
+                </li>
+                <li>
+                    GDB remote-protocol server (breakpoints, watchpoints, flash
+                    programming, semihosting) validated against ST-Link hardware
+                    and differential tests
+                </li>
+            </ul>
+            <div class="project-tags">
+                <span class="project-tag">C++20</span>
+                <span class="project-tag">Cortex-M4F</span>
+                <span class="project-tag">JIT</span>
+                <span class="project-tag">FDCAN</span>
+                <span class="project-tag">GDB</span>
+            </div>
+        </a>
 
-    a.project-card {
-        display: block;
+        <a
+            id="per"
+            class="project-card"
+            href="https://github.com/PurdueElectricRacing/monorepo"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <div class="project-card-header">
+                <h2>Purdue Electric Racing</h2>
+                <span class="project-link-icon" aria-hidden="true">
+                    <i class="fa-brands fa-github"></i> &#8599;
+                </span>
+            </div>
+            <p class="project-meta">September 2024 &ndash; Present</p>
+            <ul>
+                <li>
+                    Architected a CAN bootloader and DaqApp update workflow for
+                    six STM32G474 nodes with generated transports, CRC/vector
+                    validation, metadata commits, and reset-safe recovery
+                </li>
+                <li>
+                    Implemented STM32G4 HALs for flash, ADC, USB, SPI, and USART
+                    with DMA-backed transfers, input validation, and dedicated
+                    hardware test targets
+                </li>
+                <li>
+                    Expanded the CAN library for FDCAN routing, filtering, and
+                    standard/extended IDs, backed by CMake, GoogleTest/CTest,
+                    sanitizers, coverage, and GitHub Actions
+                </li>
+                <li>
+                    Configured a Yocto/KAS Raspberry Pi CM5 PREEMPT_RT image
+                    with 1 kHz timers, PPS support, and automated cached WIC
+                    builds in CI
+                </li>
+            </ul>
+            <div class="project-tags">
+                <span class="project-tag">C</span>
+                <span class="project-tag">STM32G4</span>
+                <span class="project-tag">FreeRTOS</span>
+                <span class="project-tag">FDCAN</span>
+                <span class="project-tag">Yocto / KAS</span>
+            </div>
+        </a>
 
-        flex: 0 1 500px;
-
-        color: inherit;
-        text-decoration: none;
-
-        border: 1px solid #fab387;
-        border-radius: 12px;
-        padding: 1.5rem 2rem;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-    }
-
-    a.project-card:hover {
-        transform: translateY(-4px);
-        opacity: 1; !important
-    }
-
-    a.project-card:hover h1 {
-        text-decoration: underline;
-    }
-
-    .project-list > a.project-card:last-child {
-        margin-bottom: 0;
-    }
-
-    .project-card h1 {
-        margin-top: 0;
-        margin-bottom: 1rem;
-        font-size: 1.6rem;
-    }
-
-    .project-card ul {
-        padding-left: 20px;
-        margin: 0;
-        list-style-type: disc;
-    }
-
-    .project-card li {
-        margin-bottom: 0.5rem;
-        line-height: 1.6;
-    }
-</style>
-
-<div class="project-grid">
-    <a
-        id="per"
-        class="project-card"
-        href="https://github.com/PurdueElectricRacing/monorepo"
-        target="_blank"
-    >
-        <h1>Purdue Electric Racing</h1>
-        <ul>
-            <li>
-                Building firmware for STM32 boards with C, FreeRTOS, FDCAN, SPI,
-                and USART
-            </li>
-            <li>
-                Built a bootloader with CRC-checked firmware updates, metadata,
-                and safe handoff to the app
-            </li>
-            <li>
-                Wrote Python tooling for CAN message routing, firmware builds,
-                CRC generation, and recovery images
-            </li>
-            <li>
-                Contributing to the Rust telemetry app and adding DMA-based
-                HALs to make debugging easier
-            </li>
-        </ul>
-    </a>
-
-    <a
-        id="ronfire"
-        class="project-card"
-        href="https://github.com/ronakpjain/ronfire"
-        target="_blank"
-    >
-        <h1>Ronfire</h1>
-        <ul>
-            <li>Custom HTTP server in Rust with Tokio for async stuff</li>
-            <li>
-                Serves static files and plugin-backed routes over a Unix socket
-                behind Caddy
-            </li>
-            <li>
-                Added a compiled-in plugin system with a reverse proxy for
-                fixed upstream endpoints
-            </li>
-            <li>
-                Handles config validation, caching, ranges, and security checks
-                for actual deployment
-            </li>
-        </ul>
-    </a>
-
-    <a
-        id="ronq"
-        class="project-card"
-        href="https://github.com/ronakpjain/ronq"
-        target="_blank"
-    >
-        <h1>Ronq</h1>
-        <ul>
-            <li>Concurrent task runner with C++, fork(), and exec()</li>
-            <li>Docker compose without the containers</li>
-            <li>
-                Made for testing stuff (ronfire + caddy) -> Updating for actual
-                deployment (no docker)
-            </li>
-            <li>
-                Need to add configuration support for different types of tasks
-                like hidden and in front (openocd + gdb)
-            </li>
-        </ul>
-    </a>
-
-    <a
-        id="mofi"
-        class="project-card"
-        href="https://github.com/ronakpjain/mofi"
-        target="_blank"
-    >
-        <h1>Mofi</h1>
-        <ul>
-            <li>Spotlight replacement because spotlight has 🤢 colors</li>
-            <li>
-                Tauri with Rust backend (finding and opening apps) and Svelte
-                frontend
-            </li>
-        </ul>
-    </a>
-</div>
-
+        <a
+            id="ronfire"
+            class="project-card"
+            href="https://github.com/ronakpjain/ronfire"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <div class="project-card-header">
+                <h2>Ronfire</h2>
+                <span class="project-link-icon" aria-hidden="true">
+                    <i class="fa-brands fa-github"></i> &#8599;
+                </span>
+            </div>
+            <p class="project-meta">Rust HTTP Server &amp; TLS Ingress</p>
+            <ul>
+                <li>Custom HTTP server in Rust with Tokio for async I/O</li>
+                <li>
+                    Serves static files, TLS ingress, and plugin-backed routes
+                    powering this site
+                </li>
+                <li>
+                    Includes a compiled-in plugin system with a reverse proxy
+                    for fixed upstream endpoints (like my live resume PDF)
+                </li>
+                <li>
+                    Handles config validation, caching, range requests, and
+                    security checks for production deployment
+                </li>
+            </ul>
+            <div class="project-tags">
+                <span class="project-tag">Rust</span>
+                <span class="project-tag">Tokio</span>
+                <span class="project-tag">HTTP / TLS</span>
+                <span class="project-tag">Reverse Proxy</span>
+            </div>
+        </a>
+    </div>
+</main>
 {% endblock %}
