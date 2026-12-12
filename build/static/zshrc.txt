@@ -17,11 +17,34 @@ ls() {
     print
 }
 cat() {
-    local file
+    local file color line
+    local -a lines
     (( $# )) || { print 'Usage: cat <file>'; return 1; }
     for file; do
         [[ -f $file ]] || { print -u2 "cat: not a file: $file"; return 1; }
-        print -r -- "$(<$file)"
+        case ${file:a} in
+            $HOME/skills.txt) color='250;179;135' ;;
+            $HOME/projects/roco.txt) color='203;166;247' ;;
+            $HOME/projects/fil.txt) color='166;227;161' ;;
+            $HOME/projects/per.txt) color='156;220;254' ;;
+            $HOME/projects/ronfire.txt) color='255;184;108' ;;
+            $HOME/experience/tesla.txt) color='243;139;168' ;;
+            *) color='' ;;
+        esac
+        if [[ -z $color ]]; then
+            print -r -- "$(<$file)"
+            continue
+        fi
+        lines=("${(@f)$(<$file)}")
+        for line in "${lines[@]}"; do
+            if [[ $line == $lines[1] || $line == $lines[2] ]]; then
+                print -r -- $'\e[38;2;'${color}m"$line"$'\e[0m'
+            elif [[ $line == GitHub:* || $line == *' | '* ]]; then
+                print -r -- $'\e[2m'"$line"$'\e[0m'
+            else
+                print -r -- "$line"
+            fi
+        done
     done
 }
 tree() {
@@ -48,6 +71,6 @@ name() {
 help() {
     print -P "%F{cyan}Zsh $ZSH_VERSION%f"
     print 'ls   tree   cd   pwd   cat   grep   history   clear   exit'
-    print 'name   whoami   factor <number>   mandelbrot [zoom]'
+    print 'vim [file]   name   whoami   factor <number>   mandelbrot [zoom]'
     print 'Try: cat about.txt   |   grep FPGA   |   echo $ZSH_VERSION'
 }

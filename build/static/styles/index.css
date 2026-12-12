@@ -214,6 +214,44 @@ a:hover {
     max-height: 32rem;
 }
 
+.terminal-keys { display: none; }
+
+.terminal-help button {
+    border: 1px solid #fab38780;
+    border-radius: 4px;
+    background: #242436;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+    .terminal-shell { max-height: none; }
+    .terminal-help { font-size: 0.75rem; margin-bottom: 0.6rem; }
+    .terminal-keys {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 0.5rem;
+    }
+    .terminal-keys button {
+        min-height: 44px;
+        border: 1px solid #fab38755;
+        border-radius: 8px;
+        padding: 0;
+        font: 0.9rem Hack, monospace;
+        color: #fab387;
+        background: #242436;
+        touch-action: manipulation;
+    }
+    .terminal-keys button:active { color: #1e1e2e; background: #fab387; }
+    .keyboard-open :is(.site-header, .site-footer) { display: none; }
+    .keyboard-open .content { margin-block: 0.5rem; }
+    body:has(.terminal-shell) .content { width: calc(100% - 1rem); }
+    #terminal-container .xterm-helper-textarea { font-size: 16px; }
+}
+
 .terminal-window {
     flex: 1;
     min-height: 0;

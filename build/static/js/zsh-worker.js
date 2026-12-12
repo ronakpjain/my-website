@@ -3,6 +3,7 @@ importScripts("../zsh.js");
 let input = [];
 let wake;
 let shell;
+let editor;
 let lastLine = "";
 let written = 0;
 const output = [];
@@ -38,7 +39,99 @@ function populate(fs, dir, files) {
     }
 }
 
+async function edit(filename) {
+    flush();
+    postMessage({ editing: true });
+    try {
+        if (typeof createVim === "undefined") importScripts("../vim.js");
+        return await new Promise((resolve, reject) => {
+            const keys = [];
+            let notify;
+            let resized = false;
+            const options = {
+                thisProgram: "vim",
+                arguments: [
+                    "-N",
+                    "-u",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-c",
+                    "set noswapfile nobackup nowritebackup showmode laststatus=2 ttimeout ttimeoutlen=50",
+                    "--",
+                    ...(filename ? [filename] : []),
+                ],
+                locateFile: (file) => "../" + file,
+                cols: shell.cols,
+                rows: shell.rows,
+                stdin: () => keys.shift() ?? null,
+                stdout: write,
+                stderr: write,
+                preRun: [
+                    (module) => {
+                        Object.assign(module.ENV, {
+                            TERM: "xterm",
+                            HOME: "/home/you",
+                        });
+                        for (const root of ["/home", "/tmp"]) {
+                            module.FS.mount(
+                                module.PROXYFS,
+                                { root, fs: shell.FS },
+                                root,
+                            );
+                        }
+                        module.FS.chdir(shell.FS.cwd());
+                    },
+                ],
+                async waitForKeys(ms) {
+                    flush();
+                    if (!keys.length && !resized && ms !== 0) {
+                        await new Promise((done) => {
+                            const timer = ms > 0 ? setTimeout(done, ms) : null;
+                            notify = () => {
+                                clearTimeout(timer);
+                                done();
+                            };
+                        });
+                    }
+                    if (resized) {
+                        resized = false;
+                        return 2;
+                    }
+                    return keys.length ? 1 : 0;
+                },
+                onExit: resolve,
+                onAbort: reject,
+            };
+            editor = (data) => {
+                if (data.keys) {
+                    for (const byte of new TextEncoder().encode(data.keys))
+                        keys.push(byte);
+                } else if (data.cols) {
+                    options.cols = shell.cols = data.cols;
+                    options.rows = shell.rows = data.rows;
+                    resized = true;
+                }
+                written = 0;
+                notify?.();
+            };
+            createVim(options).catch(reject);
+        });
+    } catch (error) {
+        console.error(error);
+        postMessage({ text: "\r\nCannot start Vim.\r\n" });
+        return 1;
+    } finally {
+        editor = null;
+        flush();
+        postMessage({ editing: false });
+    }
+}
+
 onmessage = async ({ data }) => {
+    if (editor) return editor(data);
+    if (data.keys || data.resize) return;
     if (data.complete !== undefined) {
         const line = data.complete;
         const word = line.split(/\s+/).pop();
@@ -46,7 +139,7 @@ onmessage = async ({ data }) => {
         let choices;
         if (!line.includes(" ")) {
             choices =
-                "alias cat cd clear echo exit export factor grep help history ls mandelbrot name print pwd tree typeset unset whoami".split(
+                "alias cat cd clear echo exit export factor grep help history ls mandelbrot name print pwd tree typeset unset vim whoami".split(
                     " ",
                 );
         } else {
@@ -92,6 +185,7 @@ onmessage = async ({ data }) => {
         fetch("../portfolio.json").then((response) => response.json()),
     ]);
     await createZsh({
+        edit,
         locateFile: (file) => "../" + file,
         thisProgram: "zsh",
         arguments: ["-i", "+m", "+Z"],
