@@ -238,9 +238,8 @@
             if (data.editing !== undefined) {
                 editing = data.editing;
                 term.options.convertEol = !editing;
-                term.write(
-                    editing ? "\x1b[?1049h\x1b[2 q" : "\x1b[?1049l\x1b[5 q",
-                );
+                // Vim sets its own cursor shape; restore the shell's bar on exit.
+                term.write(editing ? "\x1b[2 q" : "\x1b[5 q");
                 hint.innerHTML = editing
                     ? "<strong>i</strong> insert · <button>Esc</button> normal · <strong>:wq</strong> save · <strong>:q!</strong> discard"
                     : shellHint;
@@ -359,7 +358,8 @@
                 >ronfire</a
             >
             🔥 &mdash; Terminal:
-            <a href="https://www.zsh.org/">Zsh</a> compiled with
+            <a href="https://www.zsh.org/">Zsh</a> and
+            <a href="https://www.vim.org/">Vim</a> compiled with
             <a href="https://emscripten.org/">Emscripten</a> in
             <a href="https://xtermjs.org/">xterm.js</a> &mdash; Icons:
             <a href="https://fontawesome.com">Font Awesome</a>

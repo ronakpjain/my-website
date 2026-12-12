@@ -1,7 +1,7 @@
 unsetopt monitor zle promptcr promptsp beep
 setopt promptpercent interactivecomments
 HISTSIZE=500
-PS1=$'%{\e[38;2;245;194;231m%}you@Olympus %{\e[38;2;137;180;250m%}%~%{\e[38;2;166;173;200m%}$ %{\e[0m%}'
+PS1=$'%{\e[?2004h\e[38;2;245;194;231m%}you@Olympus %{\e[38;2;137;180;250m%}%~%{\e[38;2;166;173;200m%}$ %{\e[0m%}'
 PS2=$'%{\e[36m%}%_> %{\e[0m%}'
 
 ls() {
