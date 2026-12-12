@@ -112,14 +112,18 @@
 />
 <div class="terminal-shell">
     <p class="terminal-help">
-        Type <strong>help</strong> for commands &middot; <strong>Tab</strong> to
-        complete &middot; <strong>Ctrl+L</strong> to clear
+        <strong>Zsh</strong> &middot; Try <strong>mandelbrot</strong> &middot;
+        <strong>help</strong> for commands &middot; <strong>Tab</strong> to
+        complete
     </p>
     <div class="terminal-window">
         <div id="terminal-container"></div>
     </div>
 </div>
-<script data-cfasync="false" src="/static/js/xterm.js"></script>
+<script
+    data-cfasync="false"
+    src="/static/js/xterm.js"
+></script>
 <script data-cfasync="false" type="module">
     await window.siteFontsReady;
     const isNarrow = window.innerWidth < 680;
@@ -143,7 +147,7 @@
             cyan: "#94e2d5",
             white: "#bac2de",
         },
-        lineWrap: true,
+        convertEol: true,
     });
 
     const container = document.getElementById("terminal-container");
@@ -170,357 +174,111 @@
             " on ttys001\x1b[0m",
     );
 
-    let input = "";
-    let cwd = "~";
-    let name = "you";
-    let history = [];
-    let historyIndex = -1;
+    const workerURL = "/static/js/zsh-worker.js";
+    const history = [];
+    let index = 0,
+        draft = "",
+        line = "",
+        cursor = 0;
+    let worker,
+        ready = false,
+        prompt = "";
+    function start() {
+        worker = new Worker(workerURL);
+        worker.onmessage = ({ data }) => {
+            if (data.text) term.write(data.text);
+            if (data.ready) {
+                ready = true;
+                prompt = data.prompt;
+            }
+            if (data.exit) window.location.href = "/";
+            if (ready && data.matches && line === data.line) {
+                if (data.matches.length === 1)
+                    edit(line + data.matches[0].slice(data.word.length));
+                else if (data.matches.length > 1) {
+                    term.writeln("\r\n" + data.matches.join("  "));
+                    term.write(prompt + line);
+                }
+            }
+        };
+        worker.onerror = () =>
+            term.writeln("\r\nZsh could not start. Press Ctrl+C to restart.");
+        worker.postMessage({ cols: term.cols, rows: term.rows });
+    }
+    start();
 
-    const fileSystem = {
-        "~": {
-            "about.txt":
-                "\nHello! I am Ronak, an EE student at Purdue (May 2028) and\r\n" +
-                "former Software Engineering Intern at Tesla.\r\n\n" +
-                "I work across embedded firmware, FPGA/RISC-V computer\r\n" +
-                "architecture, compilers, and systems programming.\r\n\n" +
-                "Check out experience/, projects/, and skills.txt to see\r\n" +
-                "what I've been building.\r\n",
-            "skills.txt":
-                "\n\x1b[1;38;2;250;179;135mTechnical Skills\x1b[0m\r\n" +
-                "\x1b[38;2;250;179;135m----------------\x1b[0m\r\n" +
-                "Languages:   SystemVerilog, C, C++, Rust, Python, Lua\r\n" +
-                "Hardware:    FPGA, RISC-V, PCB design, Arm Cortex-M,\r\n" +
-                "             STM32, FreeRTOS\r\n" +
-                "Interfaces:  CAN/FDCAN, SPI, USART, USB, ADC, DMA\r\n" +
-                "Systems:     Linux, Embedded Linux, PREEMPT_RT, Yocto,\r\n" +
-                "             KAS, Buildroot\r\n" +
-                "Build/Test:  Yosys, Verilator, Icarus Verilog,\r\n" +
-                "             GoogleTest, CMake, Docker, GitHub Actions\r\n",
-            experience: {
-                "tesla.txt":
-                    "\n\x1b[1;38;2;243;139;168mTesla - Software Engineering Intern\x1b[0m\r\n" +
-                    "\x1b[38;2;243;139;168m-----------------------------------\x1b[0m\r\n" +
-                    "\x1b[2mMay 2026 - August 2026 | Palo Alto, CA\x1b[0m\r\n" +
-                    "- Designed & integrated V2G PowerShare firmware for new\r\n" +
-                    "  charging products with Protocol Buffers interfaces\r\n" +
-                    "- Built firmware on Arm Cortex-M33 & Cortex-A55 with\r\n" +
-                    "  FreeRTOS, Embedded Linux, Buildroot, CAN, and gRPC\r\n" +
-                    "- Orchestrated async Rust components with Tokio\r\n" +
-                    "- Authored unit & PIL tests, cutting setup time by 30%\r\n",
-            },
-            projects: {
-                "roco.txt":
-                    "\n\x1b[1;38;2;203;166;247mRoco\x1b[0m\r\n" +
-                    "\x1b[38;2;203;166;247m----\x1b[0m\r\n" +
-                    "- Two RV32IMA cores run at 48 MHz on a Lattice ECP5 FPGA. An AXI\r\n" +
-                    "  bridge connects them to a 96 MHz SDRAM controller.\r\n" +
-                    "- Each core has a five-stage pipeline, a coherent write-back\r\n" +
-                    "  data cache and Sv32 virtual memory.\r\n" +
-                    "- A custom C compiler vectorizes counted loops. The assembler\r\n" +
-                    "  and linker produce binaries without an external RISC-V\r\n" +
-                    "  toolchain.\r\n" +
-                    "- The OS runs on both cores and lets users edit, compile and run\r\n" +
-                    "  C programs from the shell.\r\n" +
-                    "\x1b[2mGitHub: https://github.com/ronakpjain/roco\x1b[0m\n",
-
-                "fil.txt":
-                    "\n\x1b[1;38;2;166;227;161mFIL\x1b[0m\r\n" +
-                    "\x1b[38;2;166;227;161m---\x1b[0m\r\n" +
-                    "- Runs unmodified STM32G474 firmware on a host computer,\r\n" +
-                    "  including interrupt handlers and peripheral drivers.\r\n" +
-                    "- Simulates multiple boards on a shared CAN or CAN FD bus so\r\n" +
-                    "  tests can reproduce the same sequence of events.\r\n" +
-                    "- Lets developers pause firmware in GDB and trace CAN frames\r\n" +
-                    "  back to the simulated time they were sent.\r\n" +
-                    "\x1b[2mGitHub: https://github.com/ronakpjain/fil\x1b[0m\n",
-
-                "per.txt":
-                    "\n\x1b[1;38;2;156;220;254mPurdue Electric Racing\x1b[0m\r\n" +
-                    "\x1b[38;2;156;220;254m----------------------\x1b[0m\r\n" +
-                    "- DaqApp updates six STM32G474 boards over CAN. Each bootloader\r\n" +
-                    "  checks the firmware CRC and handles resets during an update.\r\n" +
-                    "- CANpiler generates FDCAN code for STM32G4 boards. FIL runs the\r\n" +
-                    "  firmware against named CAN test scenarios.\r\n" +
-                    "- The Raspberry Pi CM5 runs a custom Yocto Linux image with\r\n" +
-                    "  PREEMPT_RT, 1 kHz timers and integrated kernel\r\n" +
-                    "  drivers for the SPI-to-CAN interface.\r\n" +
-                    "\x1b[2mGitHub: https://github.com/PurdueElectricRacing/monorepo\x1b[0m\n",
-
-                "ronfire.txt":
-                    "\n\x1b[1;38;2;255;184;108mRonfire\x1b[0m\r\n" +
-                    "\x1b[38;2;255;184;108m-------\x1b[0m\r\n" +
-                    "- Serves static sites over Unix sockets or TCP and caches\r\n" +
-                    "  static files in memory.\r\n" +
-                    "- Selects TLS certificates by hostname and multiplexes HTTP/2\r\n" +
-                    "  requests over a single connection, with HTTP/1.1 fallback.\r\n" +
-                    "- Routes requests by hostname and path, verifies upstream TLS\r\n" +
-                    "  certificates and caches responses from fixed endpoints.\r\n" +
-                    "\x1b[2mGitHub: https://github.com/ronakpjain/ronfire\x1b[0m\n",
-            },
-        },
-    };
-
-    function resolvePath(targetPath) {
-        let baseParts = cwd.split("/").filter((p) => p);
-        if (!targetPath) {
-            return { node: getNodeFromParts(baseParts), parts: baseParts };
-        }
-        let parts;
-        if (targetPath === "~" || targetPath.startsWith("~/")) {
-            parts = ["~"];
-            const rest = targetPath.slice(1).split("/").filter((p) => p);
-            parts = parts.concat(rest);
+    function edit(next, position = next.length) {
+        // xterm delays wrapping until the first character on the next row.
+        const width = prompt.replace(/\x1b\[[0-9;]*m/g, "").length;
+        const row = (n) => Math.max(0, Math.floor((width + n - 1) / term.cols));
+        const up = (n) => (n ? `\x1b[${n}A` : "");
+        if (
+            cursor === line.length &&
+            position === next.length &&
+            next.startsWith(line)
+        ) {
+            term.write(next.slice(cursor));
         } else {
-            parts = baseParts.concat(targetPath.split("/").filter((p) => p));
-        }
-
-        const normalized = [];
-        for (const p of parts) {
-            if (p === ".") continue;
-            if (p === "..") {
-                if (normalized.length > 1) normalized.pop();
-            } else {
-                normalized.push(p);
+            term.write(up(row(cursor)) + "\r\x1b[J" + prompt + next);
+            if (position < next.length) {
+                const target = Math.floor((width + position) / term.cols);
+                const col = (width + position) % term.cols;
+                term.write(up(row(next.length) - target) + `\x1b[${col + 1}G`);
             }
         }
-        if (normalized.length === 0) normalized.push("~");
-        return { node: getNodeFromParts(normalized), parts: normalized };
+        line = next;
+        cursor = position;
     }
-
-    function getNodeFromParts(parts) {
-        let node = fileSystem["~"];
-        for (let i = 1; i < parts.length; i++) {
-            if (!node || typeof node !== "object") return undefined;
-            node = node[parts[i]];
-        }
-        return node;
-    }
-
-    function getCurrentDir() {
-        return resolvePath("").node;
-    }
-
-    function getPrompt() {
-        return (
-            "\x1b[38;2;245;194;231m" +
-            name +
-            "@Olympus \x1b[38;2;137;180;250m" +
-            cwd +
-            "\x1b[38;2;166;173;200m$ \x1b[0m"
-        );
-    }
-
-    function updateInputLine() {
-        term.write("\x1b[2K\r" + getPrompt() + input);
-    }
-
-    function runCommand(rawInput) {
-        const trimmed = rawInput.trim();
-        if (!trimmed) {
-            term.write(getPrompt());
-            return;
-        }
-
-        const args = trimmed.split(/\s+/);
-        const cmd = args[0].toLowerCase();
-        const arg = args[1];
-
-        if (cmd === "clear") {
-            term.write("\x1b[2J\x1b[H");
-            term.write(getPrompt());
-            return;
-        } else if (cmd === "exit") {
-            window.location.href = "/";
-            return;
-        } else if (cmd === "ls") {
-            const target = arg ? resolvePath(arg).node : getCurrentDir();
-            if (!target) {
-                term.writeln(
-                    "\x1b[38;2;243;139;168mNo such file or directory: " +
-                        arg +
-                        "\x1b[0m",
-                );
-            } else if (typeof target === "string") {
-                term.writeln("\x1b[38;2;249;226;175m" + arg + "\x1b[0m");
-            } else {
-                const items = Object.entries(target);
-                if (items.length === 0) {
-                    term.writeln(
-                        "\x1b[38;2;243;139;168mNo files or directories found\x1b[0m",
-                    );
-                } else {
-                    const fancy = items.map(([entryName, value]) => {
-                        if (typeof value === "object") {
-                            return (
-                                "\x1b[1;38;2;137;180;250m" +
-                                entryName +
-                                "/\x1b[0m"
-                            );
-                        } else {
-                            return (
-                                "\x1b[38;2;249;226;175m" + entryName + "\x1b[0m"
-                            );
-                        }
-                    });
-                    term.writeln(fancy.join("   "));
-                }
-            }
-        } else if (cmd === "cd") {
-            if (!arg || arg === "~") {
-                cwd = "~";
-            } else {
-                const resolved = resolvePath(arg);
-                if (!resolved.node) {
-                    term.writeln(
-                        "\x1b[38;2;243;139;168mNo such directory: " +
-                            arg +
-                            "\x1b[0m",
-                    );
-                } else if (typeof resolved.node === "string") {
-                    term.writeln(
-                        "\x1b[38;2;243;139;168m" +
-                            arg +
-                            " is a file, not a directory\x1b[0m",
-                    );
-                } else {
-                    cwd = resolved.parts.join("/");
-                }
-            }
-        } else if (cmd === "cat") {
-            if (!arg) {
-                term.writeln(
-                    "\x1b[38;2;243;139;168mUsage: cat <file>\x1b[0m",
-                );
-            } else {
-                const resolved = resolvePath(arg);
-                if (!resolved.node) {
-                    term.writeln(
-                        "\x1b[38;2;243;139;168mNo such file: " + arg + "\x1b[0m",
-                    );
-                } else if (typeof resolved.node === "string") {
-                    term.writeln(resolved.node);
-                } else {
-                    term.writeln(
-                        "\x1b[38;2;243;139;168m" +
-                            arg +
-                            " is a directory\x1b[0m",
-                    );
-                }
-            }
-        } else if (cmd === "name") {
-            if (!arg) {
-                term.writeln(
-                    "\x1b[38;2;243;139;168mUsage: name <new_name>\x1b[0m",
-                );
-            } else {
-                name = arg;
-                term.writeln("Name changed to " + name);
-            }
-        } else if (cmd === "pwd") {
-            term.writeln(cwd);
-        } else if (cmd === "help") {
-            term.writeln(
-                "\x1b[1;38;2;137;180;250mAvailable commands:\x1b[0m",
-            );
-            term.writeln("");
-            term.writeln(
-                "  \x1b[38;2;137;180;250mls [dir]\x1b[0m          - List files and directories",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mcd <dir>\x1b[0m          - Change directory",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mcat <file>\x1b[0m        - Display file contents",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mpwd\x1b[0m               - Print working directory",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mname <new_name>\x1b[0m   - Change your prompt name",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mclear\x1b[0m             - Clear the terminal",
-            );
-            term.writeln(
-                "  \x1b[38;2;137;180;250mexit\x1b[0m              - Return to home page\n",
-            );
-        } else {
-            term.writeln(
-                "\x1b[38;2;243;139;168mCommand not found: " +
-                    trimmed +
-                    "\x1b[0m",
-            );
-        }
-        term.write(getPrompt());
-    }
-
-    term.write(getPrompt());
 
     term.onData((data) => {
-        if (data === "\x0c") {
-            term.write("\x1b[2J\x1b[H");
-            term.write(getPrompt());
-            input = "";
+        if (data === "\x03") {
+            term.writeln("^C");
+            if (!ready) {
+                worker.terminate();
+                start();
+            } else worker.postMessage({ line: "" });
+            ready = false;
+            line = "";
+            cursor = 0;
+            index = history.length;
             return;
-        } else if (data === "\r") {
+        }
+        if (!ready) return;
+        if (data === "\r") {
+            if (cursor !== line.length) edit(line);
             term.write("\r\n");
-            const currentInput = input;
-            if (currentInput.trim() !== "") {
-                history.push(currentInput.trim());
-            }
-            historyIndex = history.length;
-            input = "";
-            runCommand(currentInput);
-        } else if (data === "\t") {
-            const tokens = input.split(" ");
-            const last = tokens[tokens.length - 1] || "";
-            const slashIdx = last.lastIndexOf("/");
-            const prefixDir = slashIdx >= 0 ? last.slice(0, slashIdx) : "";
-            const partial = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
-            const searchNode = prefixDir
-                ? resolvePath(prefixDir).node
-                : getCurrentDir();
-            if (!searchNode || typeof searchNode !== "object") return;
-
-            const dirEntries = Object.keys(searchNode);
-            const matches = dirEntries.filter((entry) =>
-                entry.startsWith(partial),
+            worker.postMessage({ line, cols: term.cols, rows: term.rows });
+            if (line.trim()) history.push(line);
+            index = history.length;
+            line = "";
+            cursor = 0;
+            ready = false;
+        } else if (data === "\t" && cursor === line.length) {
+            worker.postMessage({ complete: line });
+        } else if (data === "\x1b[A" && index > 0) {
+            if (index === history.length) draft = line;
+            edit(history[--index]);
+        } else if (data === "\x1b[B" && index < history.length) {
+            edit(history[++index] ?? draft);
+        } else if (data === "\x1b[D" && cursor) {
+            edit(line, cursor - 1);
+        } else if (data === "\x1b[C" && cursor < line.length) {
+            edit(line, cursor + 1);
+        } else if (data === "\x01") edit(line, 0);
+        else if (data === "\x05") edit(line);
+        else if (data === "\x0c") {
+            term.write("\x1b[2J\x1b[H" + prompt + line);
+            cursor = line.length;
+        } else if (data === "\x7f" && cursor) {
+            edit(line.slice(0, cursor - 1) + line.slice(cursor), cursor - 1);
+        } else if (data === "\x17") {
+            const prefix = line.slice(0, cursor).replace(/\S+\s*$/, "");
+            edit(prefix + line.slice(cursor), prefix.length);
+        } else if (/^[ -~]+$/.test(data)) {
+            edit(
+                line.slice(0, cursor) + data + line.slice(cursor),
+                cursor + data.length,
             );
-
-            if (matches.length === 1) {
-                const match = matches[0];
-                const suffix = typeof searchNode[match] === "object" ? "/" : "";
-                const rest = match.slice(partial.length) + suffix;
-                input += rest;
-                term.write(rest);
-            } else if (matches.length > 1) {
-                term.write("\r\n");
-                term.writeln(matches.join("  "));
-                term.write(getPrompt() + input);
-            }
-        } else if (data === "\x7f") {
-            if (input.length > 0) {
-                input = input.slice(0, -1);
-                term.write("\b \b");
-            }
-        } else if (data === "\x1b[A") {
-            if (historyIndex > 0) {
-                historyIndex--;
-                input = history[historyIndex];
-                updateInputLine();
-            }
-        } else if (data === "\x1b[B") {
-            if (historyIndex < history.length - 1) {
-                historyIndex++;
-                input = history[historyIndex];
-            } else {
-                historyIndex = history.length;
-                input = "";
-            }
-            updateInputLine();
-        } else if (data >= " " && data <= "~") {
-            input += data;
-            term.write(data);
         }
     });
 </script>
@@ -531,9 +289,11 @@
             <a href="https://github.com/ronakpjain/ronfire" target="_blank"
                 >ronfire</a
             >
-            🔥 &mdash; Terminal with
-            <a href="https://xtermjs.org/">xterm.js</a> &mdash; Social Icons
-            from <a href="https://fontawesome.com">Font Awesome</a>
+            🔥 &mdash; Terminal:
+            <a href="https://www.zsh.org/">Zsh</a> compiled with
+            <a href="https://emscripten.org/">Emscripten</a> in
+            <a href="https://xtermjs.org/">xterm.js</a> &mdash; Icons:
+            <a href="https://fontawesome.com">Font Awesome</a>
         </footer>
     </body>
 </html>

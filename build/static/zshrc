@@ -1,0 +1,53 @@
+unsetopt monitor zle promptcr promptsp beep
+setopt promptpercent interactivecomments
+HISTSIZE=500
+PS1=$'%{\e[38;2;245;194;231m%}you@Olympus %{\e[38;2;137;180;250m%}%~%{\e[38;2;166;173;200m%}$ %{\e[0m%}'
+PS2=$'%{\e[36m%}%_> %{\e[0m%}'
+
+ls() {
+    local dir=${1:-.} item
+    [[ -d $dir ]] || { print -u2 "ls: not a directory: $dir"; return 1; }
+    for item in "$dir"/*(N); do
+        if [[ -d $item ]]; then
+            print -rn -- $'\e[1;34m'${item:t}$'/\e[0m   '
+        else
+            print -rn -- $'\e[33m'${item:t}$'\e[0m   '
+        fi
+    done
+    print
+}
+cat() {
+    local file
+    (( $# )) || { print 'Usage: cat <file>'; return 1; }
+    for file; do
+        [[ -f $file ]] || { print -u2 "cat: not a file: $file"; return 1; }
+        print -r -- "$(<$file)"
+    done
+}
+tree() {
+    local dir=${1:-.}
+    print -rl -- "$dir"/**/*(NM)
+}
+grep() {
+    local file line
+    [[ -n $1 ]] || { print 'Usage: grep <text>'; return 1; }
+    for file in **/*.txt(N); do
+        while IFS= read -r line || [[ -n $line ]]; do
+            [[ ${line:l} == *${1:l}* ]] && print -r -- "$file: $line"
+        done < "$file"
+    done
+}
+clear() { print -n '\e[2J\e[H' }
+whoami() { print -r -- "$USER" }
+name() {
+    setopt localoptions extendedglob
+    [[ $1 == [[:alnum:]_-]## ]] || { print 'Usage: name <new_name>'; return 1; }
+    PS1=${PS1/$USER@/$1@}
+    USER=$1
+}
+help() {
+    print -P "%F{cyan}Zsh $ZSH_VERSION%f"
+    print 'ls   tree   cd   pwd   cat   grep   history   clear   exit'
+    print 'name   whoami   factor <number>   mandelbrot [zoom]'
+    print 'Try: cat about.txt   |   grep FPGA   |   echo $ZSH_VERSION'
+}
