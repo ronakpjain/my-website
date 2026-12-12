@@ -1,5 +1,3 @@
-importScripts("../zsh.js");
-
 let input = [];
 let wake;
 let shell;
@@ -7,6 +5,30 @@ let editor;
 let lastLine = "";
 // Invisible marker at the start of PS1, so the prompt cache ignores editor output.
 const PROMPT = "\x1b[?2004h";
+// Compile the Wasm while the rest of the page is still starting up.
+function compileWasm(path) {
+    return fetch(path, { credentials: "same-origin" }).then(
+        async (response) => {
+            if (!response.ok) throw new Error(`Cannot load ${path}`);
+            if (response.headers.get("content-type") === "application/wasm") {
+                try {
+                    return await WebAssembly.compileStreaming(response.clone());
+                } catch {}
+            }
+            return WebAssembly.compile(await response.arrayBuffer());
+        },
+    );
+}
+function instantiate(module, imports, done) {
+    module.then(
+        (binary) => done(new WebAssembly.Instance(binary, imports), binary),
+        (error) => {
+            console.error(error);
+            postMessage({ text: `\r\n${error.message}\r\n` });
+        },
+    );
+    return {};
+}
 let written = 0;
 const output = [];
 const decoder = new TextDecoder();
@@ -48,12 +70,15 @@ async function edit(filename) {
     flush();
     postMessage({ editing: true });
     try {
+        const wasm = compileWasm("../vim.wasm");
         if (typeof createVim === "undefined") importScripts("../vim.js");
         return await new Promise((resolve, reject) => {
             const keys = [];
             let notify;
             let resized = false;
             const options = {
+                instantiateWasm: (imports, done) =>
+                    instantiate(wasm, imports, done),
                 thisProgram: "vim",
                 arguments: [
                     "-N",
@@ -184,15 +209,19 @@ onmessage = async ({ data }) => {
         return;
     }
     const home = "/home/you";
-    const [rc, files] = await Promise.all([
-        fetch("../zshrc.txt").then((response) => {
-            if (!response.ok) throw new Error("Cannot load .zshrc");
-            return response.text();
-        }),
-        fetch("../portfolio.json").then((response) => response.json()),
-    ]);
+    const wasm = compileWasm("../zsh.wasm");
+    const rc = fetch("../zshrc.txt").then((response) => {
+        if (!response.ok) throw new Error("Cannot load .zshrc");
+        return response.text();
+    });
+    const files = fetch("../portfolio.json").then((response) =>
+        response.json(),
+    );
+    importScripts("../zsh.js");
+    const [rcText, fileTree] = await Promise.all([rc, files]);
     await createZsh({
         edit,
+        instantiateWasm: (imports, done) => instantiate(wasm, imports, done),
         locateFile: (file) => "../" + file,
         thisProgram: "zsh",
         arguments: ["-i", "+m", "+Z"],
@@ -216,8 +245,8 @@ onmessage = async ({ data }) => {
                     USER: "you",
                     TERM: "xterm-256color",
                 });
-                populate(module.FS, home, files);
-                module.FS.writeFile(home + "/.zshrc", rc);
+                populate(module.FS, home, fileTree);
+                module.FS.writeFile(home + "/.zshrc", rcText);
                 module.FS.chdir(home);
             },
         ],

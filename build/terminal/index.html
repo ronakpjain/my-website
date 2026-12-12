@@ -111,6 +111,31 @@
     href="/static/styles/xterm.css"
 />
 <div class="terminal-shell">
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        type="application/wasm"
+        href="/static/zsh.wasm"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="/static/zsh.js"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="/static/zshrc.txt"
+    />
+    <link
+        rel="preload"
+        as="fetch"
+        crossorigin
+        href="/static/portfolio.json"
+    />
     <p class="terminal-help">
         Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
         commands
