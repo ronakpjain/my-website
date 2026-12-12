@@ -1,5 +1,13 @@
 #include <emscripten.h>
 
+EM_ASYNC_JS(int, run_editor, (const char *filename), {
+    return await Module.edit(filename ? UTF8ToString(filename) : null);
+});
+
+static int bin_vim(char *name, char **args, Options ops, int func) {
+    return run_editor(*args ? unmeta(*args) : NULL);
+}
+
 static int bin_mandelbrot(char *name, char **args, Options ops, int func) {
     char *end;
     double zoom = *args ? strtod(*args, &end) : 1;

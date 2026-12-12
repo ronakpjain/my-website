@@ -1,0 +1,81 @@
+import hashlib
+import shutil
+import subprocess
+import tarfile
+from urllib.request import urlopen
+
+VERSION = "vim-9.1.1000"
+URL = "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.1.1000"
+SHA256 = "c8ccd457bba5563513ab3e2088ad10d62b982682af9a9278686b48202b8c7697"
+
+
+def build_vim(root, cache):
+    archive = cache / f"{VERSION}.tar.gz"
+    if not archive.exists():
+        with urlopen(URL, timeout=60) as response:
+            archive.write_bytes(response.read())
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
+        archive.unlink()
+        raise ValueError("Unexpected Vim source checksum")
+    src = cache / VERSION / "src"
+    if not src.exists():
+        with tarfile.open(archive) as tar:
+            tar.extractall(cache, filter="data")
+    bridge = src / "browser.o"
+    subprocess.run(["emcc", "-Os", "-c", root / "terminal/vim.c", "-o", bridge], check=True)
+    if not (src / "auto/config.mk").exists():
+        subprocess.run([
+            "emconfigure", "./configure", "--host=wasm32-unknown-emscripten",
+            "--build=unknown-unknown-unix", "--with-features=small",
+            "--disable-gui", "--without-x", "--disable-nls", "--disable-darwin",
+            "--disable-channel", "--disable-terminal", "--disable-netbeans",
+            "--disable-libsodium", "--disable-gpm", "--disable-selinux",
+            "--disable-acl", "--disable-canberra", "--disable-xsmp",
+            "vim_cv_uname_output=Emscripten", "ac_cv_func_tgetent=no",
+            "vim_cv_terminfo=no", "CFLAGS=-Os", f"LIBS={bridge}",
+        ], cwd=src, check=True)
+    # Replace blocking terminal waits and window-size ioctls with the xterm bridge.
+    unix = src / "os_unix.c"
+    code = unix.read_text()
+    if "browser_wait" not in code:
+        wait = "RealWaitForChar(int fd, long msec, int *check_for_gpm UNUSED, int *interrupted)\n{"
+        size = "mch_get_shellsize(void)\n{"
+        assert wait in code and size in code
+        code = code.replace(wait, wait + """
+    extern int browser_wait(int);
+    int event = browser_wait(msec);
+    if (event == 2) {
+        do_resize = TRUE;
+        if (interrupted) *interrupted = TRUE;
+        return 0;
+    }
+    return event;
+""").replace(size, size + """
+    extern int browser_cols(void), browser_rows(void);
+    Columns = browser_cols();
+    Rows = browser_rows();
+    return OK;
+""")
+        unix.write_text(code)
+    # Do not clash with the Unix tgoto prototype generated in auto/osdef.h.
+    term = src / "term.c"
+    if "tgoto(" in term.read_text():
+        term.write_text(term.read_text().replace("tgoto(", "browser_cursor("))
+    for name in ("version.c", "version.h"):
+        version = src / name
+        original = version.read_text()
+        modified = original.replace("VIM - Vi IMproved", "VIM - Modified for WebAssembly")
+        if modified != original:
+            version.write_text(modified)
+    if not (src / "vim.wasm").exists() or not (src / "vim.js").exists() or (src / "vim.js").stat().st_mtime < (root / "terminal/vim.c").stat().st_mtime:
+        (src / "vim.js").unlink(missing_ok=True)
+    subprocess.run([
+        "make", "-j6", "vim.js", "VIMTARGET=vim.js", "LINK_AS_NEEDED=yes",
+        "LDFLAGS=-Os -Wl,--wrap=isatty -sASYNCIFY -sASYNCIFY_STACK_SIZE=262144 "
+        "-sMODULARIZE -sEXPORT_NAME=createVim -sENVIRONMENT=worker "
+        "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=4194304 "
+        "-sEXPORTED_RUNTIME_METHODS=FS,ENV,PROXYFS -lproxyfs.js",
+    ], cwd=src, check=True)
+    for name in ("vim.js", "vim.wasm"):
+        shutil.copyfile(src / name, root / "static" / name)
+    shutil.copyfile(src.parent / "runtime/doc/uganda.txt", root / "static/vim-license.txt")

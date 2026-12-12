@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tarfile
 from urllib.request import urlopen
+from .vim import build_vim
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".wasm-build"
@@ -20,6 +21,7 @@ def build_wasm():
         os.environ["PATH"] = str(local_sdk) + os.pathsep + os.environ["PATH"]
     if not shutil.which("emcc"):
         raise SystemExit("Activate Emscripten before freezing (see README.md).")
+    build_vim(ROOT, CACHE)
     archive = CACHE / f"{VERSION}.tar.xz"
     if not archive.exists():
         with urlopen(f"https://www.zsh.org/pub/{archive.name}", timeout=60) as src:
@@ -48,7 +50,8 @@ def build_wasm():
     modified = original.replace(
         "/* Builtins in the main executable */",
         (ROOT / "terminal/programs.c").read_text(),
-    ).replace('    BIN_PREFIX("-", BINF_DASH),', '''    BUILTIN("factor", 0, bin_factor, 1, 1, 0, NULL, NULL),
+    ).replace('    BIN_PREFIX("-", BINF_DASH),', '''    BUILTIN("vim", 0, bin_vim, 0, 1, 0, NULL, NULL),
+    BUILTIN("factor", 0, bin_factor, 1, 1, 0, NULL, NULL),
     BUILTIN("mandelbrot", 0, bin_mandelbrot, 0, 1, 0, NULL, NULL),
     BIN_PREFIX("-", BINF_DASH),''')
     if builtin.read_text() != modified:
