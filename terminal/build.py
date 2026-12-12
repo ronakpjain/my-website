@@ -1,6 +1,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tarfile
@@ -31,9 +32,26 @@ def build_wasm():
         raise ValueError("Unexpected Zsh archive checksum")
 
     source = CACHE / VERSION
-    if not (source / "Makefile").exists():
+    if not source.exists():
         with tarfile.open(archive) as src:
             src.extractall(CACHE, filter="data")
+    # The port drops ZLE: line editing and completion run in the browser.
+    # Remove zutil's dependency on the completion module first.
+    mdd = source / "Src/Modules/zutil.mdd"
+    text = mdd.read_text()
+    if 'moddeps="zsh/complete"' in text:
+        mdd.write_text(
+            re.sub(r'^moddeps="zsh/complete"\n', "", text, flags=re.MULTILINE)
+        )
+    zutil = source / "Src/Modules/zutil.c"
+    text = zutil.read_text()
+    patched = text.replace(
+        "set_list_array(args[1], zstyle_list);",
+        "setaparam(args[1], zlinklist2array(zstyle_list, 1));",
+    )
+    if patched != text:
+        zutil.write_text(patched)
+    if not (source / "Makefile").exists():
         host = subprocess.check_output(["sh", "config.guess"], cwd=source, text=True).strip()
         subprocess.run([
             "emconfigure", "./configure", f"--build={host}",
@@ -43,6 +61,17 @@ def build_wasm():
             "ac_cv_search_tgetent=none required", "ac_cv_func_tgetent=yes",
             "ac_cv_func_setresuid=no", "ac_cv_func_setresgid=no",
         ], cwd=source, check=True)
+    modules = source / "config.modules"
+    if modules.exists():
+        text = modules.read_text()
+        unused = "zle|compctl|complete|complist|computil|zleparameter"
+        text = re.sub(
+            rf"^(name=zsh/(?:{unused}) .*?)link=static", r"\1link=no", text, flags=re.MULTILINE
+        )
+        text = re.sub(
+            rf"^(name=zsh/(?:{unused}) .*?)load=yes", r"\1load=no", text, flags=re.MULTILINE
+        )
+        modules.write_text(text)
     # Register local commands as builtins: Wasm cannot fork/exec programs.
     builtin = source / "Src/builtin.c"
     with tarfile.open(archive) as src:
