@@ -86,170 +86,197 @@
         </div>
 
         <div class="content">
-<main class="projects-page">
-    <nav class="project-picker" aria-label="Choose a project">
-        <a href="#roco">Roco</a>
-        <a href="#fil">FIL</a>
-        <a href="#per" aria-label="Purdue Electric Racing">PER</a>
-        <a href="#ronfire">Ronfire</a>
-    </nav>
-    <div class="project-grid">
-        <a
-            id="roco"
-            class="project-card"
-            href="https://github.com/ronakpjain/roco"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <div class="project-card-header">
-                <h2>Roco</h2>
-                <span class="project-link-icon" aria-hidden="true">
-                    <i class="fa-brands fa-github"></i> &#8599;
-                </span>
-            </div>
-            <p class="project-meta">November 2026 &ndash; Present</p>
-            <ul>
-                <li>
-                    Two RV32IMA cores run at 48 MHz on a Lattice ECP5 FPGA. An
-                    AXI bridge connects them to a 96 MHz SDRAM controller.
-                </li>
-                <li>
-                    Each core has a five-stage pipeline, a coherent write-back
-                    data cache and Sv32 virtual memory.
-                </li>
-                <li>
-                    A custom C compiler vectorizes counted loops. The
-                    assembler and linker produce binaries without an external
-                    RISC-V toolchain.
-                </li>
-                <li>
-                    The OS runs on both cores and lets users edit, compile and
-                    run C programs from the shell.
-                </li>
-            </ul>
-            <div class="project-tags">
-                <span class="project-tag">SystemVerilog</span>
-                <span class="project-tag">RISC-V</span>
-                <span class="project-tag">C++20</span>
-                <span class="project-tag">Verilator</span>
-            </div>
+<main class="projects-page" aria-label="Projects">
+    <a class="project-tile roco" href="#roco" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3" />
+        </svg>
+        <strong>Roco</strong>
+        <span>A dual-core RISC-V computer with its own C compiler and operating system.</span>
+    </a>
+    <dialog id="roco" class="project-card roco" aria-labelledby="roco-title" closedby="any">
+        <div class="project-card-header">
+            <h2 id="roco-title">Roco</h2>
+            <form method="dialog"><button aria-label="Close project">&times;</button></form>
+        </div>
+        <p class="project-meta">November 2026 &ndash; Present</p>
+        <ul>
+            <li>
+                Two RV32IMA cores run at 48 MHz on a Lattice ECP5 FPGA. An
+                AXI bridge connects them to a 96 MHz SDRAM controller.
+            </li>
+            <li>
+                Each core has a five-stage pipeline, a coherent write-back
+                data cache and Sv32 virtual memory.
+            </li>
+            <li>
+                A custom C compiler vectorizes counted loops. The
+                assembler and linker produce binaries without an external
+                RISC-V toolchain.
+            </li>
+            <li>
+                The OS runs on both cores and lets users edit, compile and
+                run C programs from the shell.
+            </li>
+        </ul>
+        <div class="project-tags">
+            <span class="project-tag">SystemVerilog</span>
+            <span class="project-tag">RISC-V</span>
+            <span class="project-tag">C++20</span>
+            <span class="project-tag">Verilator</span>
+        </div>
+        <a class="project-repo" href="https://github.com/ronakpjain/roco" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-github" aria-hidden="true"></i> View on GitHub &#8599;
         </a>
+    </dialog>
 
-        <a
-            id="fil"
-            class="project-card"
-            href="https://github.com/ronakpjain/fil"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <div class="project-card-header">
-                <h2>FIL</h2>
-                <span class="project-link-icon" aria-hidden="true">
-                    <i class="fa-brands fa-github"></i> &#8599;
-                </span>
-            </div>
-            <p class="project-meta">July 2026 &ndash; Present</p>
-            <ul>
-                <li>
-                    Runs unmodified STM32G474 firmware on a host computer,
-                    including interrupt handlers and peripheral drivers.
-                </li>
-                <li>
-                    Simulates multiple boards on a shared CAN or CAN FD bus so
-                    tests can reproduce the same sequence of events.
-                </li>
-                <li>
-                    Lets developers pause firmware in GDB and trace CAN
-                    frames back to the simulated time they were sent.
-                </li>
-            </ul>
-            <div class="project-tags">
-                <span class="project-tag">C++20</span>
-                <span class="project-tag">Cortex-M4F</span>
-                <span class="project-tag">JIT</span>
-                <span class="project-tag">CAN FD</span>
-                <span class="project-tag">GDB</span>
-            </div>
-        </a>
 
-        <a
-            id="per"
-            class="project-card"
-            href="https://github.com/PurdueElectricRacing/monorepo"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <div class="project-card-header">
-                <h2>Purdue Electric Racing</h2>
-                <span class="project-link-icon" aria-hidden="true">
-                    <i class="fa-brands fa-github"></i> &#8599;
-                </span>
-            </div>
-            <p class="project-meta">September 2024 &ndash; Present</p>
-            <ul>
-                <li>
-                    DaqApp updates six STM32G474 boards over CAN. Each
-                    bootloader checks the firmware CRC and handles resets
-                    during an update.
-                </li>
-                <li>
-                    CANpiler generates FDCAN code for STM32G4 boards. FIL runs
-                    the firmware against named CAN test scenarios.
-                </li>
-                <li>
-                    Yoctocoupler builds a real-time Linux image for the
-                    Raspberry Pi CM5 with PREEMPT_RT, 1 kHz timers and
-                    integrated kernel drivers for the SPI-to-CAN interface.
-                </li>
-            </ul>
-            <div class="project-tags">
-                <span class="project-tag">C</span>
-                <span class="project-tag">STM32G4</span>
-                <span class="project-tag">FDCAN</span>
-                <span class="project-tag">Yocto</span>
-                <span class="project-tag">PREEMPT_RT</span>
-            </div>
+    <a class="project-tile fil" href="#fil" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 17h5V7h10v10h5" />
+        </svg>
+        <strong>FIL</strong>
+        <span>An STM32 emulator for testing firmware across virtual CAN networks.</span>
+    </a>
+    <dialog id="fil" class="project-card fil" aria-labelledby="fil-title" closedby="any">
+        <div class="project-card-header">
+            <h2 id="fil-title">FIL</h2>
+            <form method="dialog"><button aria-label="Close project">&times;</button></form>
+        </div>
+        <p class="project-meta">July 2026 &ndash; Present</p>
+        <ul>
+            <li>
+                Runs unmodified STM32G474 firmware on a host computer,
+                including interrupt handlers and peripheral drivers.
+            </li>
+            <li>
+                Simulates multiple boards on a shared CAN or CAN FD bus so
+                tests can reproduce the same sequence of events.
+            </li>
+            <li>
+                Lets developers pause firmware in GDB and trace CAN
+                frames back to the simulated time they were sent.
+            </li>
+        </ul>
+        <div class="project-tags">
+            <span class="project-tag">C++20</span>
+            <span class="project-tag">Cortex-M4F</span>
+            <span class="project-tag">JIT</span>
+            <span class="project-tag">CAN FD</span>
+            <span class="project-tag">GDB</span>
+        </div>
+        <a class="project-repo" href="https://github.com/ronakpjain/fil" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-github" aria-hidden="true"></i> View on GitHub &#8599;
         </a>
+    </dialog>
 
-        <a
-            id="ronfire"
-            class="project-card"
-            href="https://github.com/ronakpjain/ronfire"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <div class="project-card-header">
-                <h2>Ronfire</h2>
-                <span class="project-link-icon" aria-hidden="true">
-                    <i class="fa-brands fa-github"></i> &#8599;
-                </span>
-            </div>
-            <p class="project-meta">C++20 web server</p>
-            <ul>
-                <li>
-                    Serves static sites over Unix sockets or TCP and caches
-                    static files in memory.
-                </li>
-                <li>
-                    Selects TLS certificates by hostname and multiplexes
-                    HTTP/2 requests over a single connection, with HTTP/1.1
-                    fallback.
-                </li>
-                <li>
-                    Routes requests by hostname and path, verifies upstream
-                    TLS certificates and caches responses from fixed
-                    endpoints.
-                </li>
-            </ul>
-            <div class="project-tags">
-                <span class="project-tag">C++20</span>
-                <span class="project-tag">HTTP/2</span>
-                <span class="project-tag">TLS</span>
-                <span class="project-tag">Unix sockets</span>
-            </div>
+
+    <a class="project-tile per" href="#per" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2 4 14h7l-1 8 10-12h-7z" />
+        </svg>
+        <strong>Purdue Electric Racing</strong>
+        <span>Firmware, CAN tools and real-time Linux for an electric race car.</span>
+    </a>
+    <dialog id="per" class="project-card per" aria-labelledby="per-title" closedby="any">
+        <div class="project-card-header">
+            <h2 id="per-title">Purdue Electric Racing</h2>
+            <form method="dialog"><button aria-label="Close project">&times;</button></form>
+        </div>
+        <p class="project-meta">September 2024 &ndash; Present</p>
+        <ul>
+            <li>
+                DaqApp updates six STM32G474 boards over CAN. Each
+                bootloader checks the firmware CRC and handles resets
+                during an update.
+            </li>
+            <li>
+                CANpiler generates FDCAN code for STM32G4 boards. FIL runs
+                the firmware against named CAN test scenarios.
+            </li>
+            <li>
+                The Raspberry Pi CM5 runs a custom Yocto Linux image
+                with PREEMPT_RT, 1 kHz timers and
+                integrated kernel drivers for the SPI-to-CAN interface.
+            </li>
+        </ul>
+        <div class="project-tags">
+            <span class="project-tag">C</span>
+            <span class="project-tag">STM32G4</span>
+            <span class="project-tag">FDCAN</span>
+            <span class="project-tag">Yocto</span>
+            <span class="project-tag">PREEMPT_RT</span>
+        </div>
+        <a class="project-repo" href="https://github.com/PurdueElectricRacing/monorepo" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-github" aria-hidden="true"></i> View on GitHub &#8599;
         </a>
-    </div>
+    </dialog>
+
+
+    <a class="project-tile ronfire" href="#ronfire" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4h18v6H3z M3 14h18v6H3z M7 7h1m-1 10h1" />
+        </svg>
+        <strong>Ronfire</strong>
+        <span>A C++20 web server and reverse proxy that powers this site.</span>
+    </a>
+    <dialog id="ronfire" class="project-card ronfire" aria-labelledby="ronfire-title" closedby="any">
+        <div class="project-card-header">
+            <h2 id="ronfire-title">Ronfire</h2>
+            <form method="dialog"><button aria-label="Close project">&times;</button></form>
+        </div>
+        <p class="project-meta">C++20 web server</p>
+        <ul>
+            <li>
+                Serves static sites over Unix sockets or TCP and caches
+                static files in memory.
+            </li>
+            <li>
+                Selects TLS certificates by hostname and multiplexes
+                HTTP/2 requests over a single connection, with HTTP/1.1
+                fallback.
+            </li>
+            <li>
+                Routes requests by hostname and path, verifies upstream
+                TLS certificates and caches responses from fixed
+                endpoints.
+            </li>
+        </ul>
+        <div class="project-tags">
+            <span class="project-tag">C++20</span>
+            <span class="project-tag">HTTP/2</span>
+            <span class="project-tag">TLS</span>
+            <span class="project-tag">Unix sockets</span>
+        </div>
+        <a class="project-repo" href="https://github.com/ronakpjain/ronfire" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-github" aria-hidden="true"></i> View on GitHub &#8599;
+        </a>
+    </dialog>
+
 </main>
+<script>
+    function openProject() {
+        const selected = document.getElementById(location.hash.slice(1));
+        for (const card of document.querySelectorAll(".project-card")) {
+            if (card === selected) card.showModal();
+            else if (card.open) card.close();
+        }
+    }
+
+    for (const card of document.querySelectorAll(".project-card")) {
+        card.addEventListener("close", () => {
+            if (location.hash === "#" + card.id) {
+                history.replaceState(null, "", location.pathname + location.search);
+            }
+        });
+    }
+    window.addEventListener("hashchange", openProject);
+    openProject();
+</script>
 </div>
 
         <footer class="site-footer">
