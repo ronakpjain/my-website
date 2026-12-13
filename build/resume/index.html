@@ -50,7 +50,7 @@
         </script>
         <link
             rel="stylesheet"
-            href="/static/styles/index.css?v=2c2ef08e58"
+            href="/static/styles/index.css?v=9008c317e7"
         />
         <link
             rel="stylesheet"
@@ -181,6 +181,17 @@
             const fit = index === 0;
             const maxWidth = viewport.clientWidth;
             let width = fitWidth;
+            if (fit && matchMedia("(max-width: 600px), (max-height: 700px)").matches) {
+                // Give mobile PDF readers a full Letter page at 96 dpi plus viewer margins.
+                const scale = Math.min(frame.clientWidth / 856, frame.clientHeight / 1120);
+                viewer.style.width = "856px";
+                viewer.style.height = "1120px";
+                viewer.style.transform = `translateX(-50%) scale(${scale})`;
+            } else {
+                viewer.style.width = "";
+                viewer.style.height = "";
+                viewer.style.transform = "";
+            }
             if (!fit) {
                 const target = Math.round(fitWidth * steps[index] / 100);
                 width = Math.min(target, maxWidth);

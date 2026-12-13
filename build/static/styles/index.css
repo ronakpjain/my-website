@@ -562,7 +562,13 @@ a:hover {
     .resume-viewport {
         container-type: size;
         /* Leave room for the native PDF viewer around a US Letter page. */
-        --resume-fit-width: min(100%, 48rem, 75cqh);
+        --resume-fit-width: min(100%, 48rem, 78cqh);
+    }
+
+    .resume-page.is-fit .resume-viewer {
+        position: absolute;
+        left: 50%;
+        transform-origin: top center;
     }
 
     .resume-header {
