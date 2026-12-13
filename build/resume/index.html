@@ -50,7 +50,7 @@
         </script>
         <link
             rel="stylesheet"
-            href="/static/styles/index.css?v=ba513f73c0"
+            href="/static/styles/index.css?v=4d3da63054"
         />
         <link
             rel="stylesheet"
@@ -146,6 +146,8 @@
 <script data-cfasync="false">
     (() => {
         const page = document.querySelector(".resume-page");
+        const header = document.getElementById("resume-header");
+        const zoomGroup = document.querySelector(".resume-zoom");
         const viewport = document.getElementById("resume-viewport");
         const frame = document.getElementById("resume-frame");
         const viewer = document.getElementById("resume-viewer");
@@ -163,6 +165,17 @@
             viewport.append(probe);
             fitWidth = probe.getBoundingClientRect().width;
             probe.remove();
+        };
+
+        const alignHeader = () => {
+            header.style.transform = "";
+            const pageBox = page.getBoundingClientRect();
+            const zoomBox = zoomGroup.getBoundingClientRect();
+            const shift = Math.round(
+                pageBox.left + pageBox.width / 2 -
+                    (zoomBox.left + zoomBox.width / 2),
+            );
+            if (shift) header.style.transform = `translateX(${shift}px)`;
         };
 
         const setMode = (fit) => {
@@ -215,12 +228,15 @@
         addEventListener("resize", () => {
             measureFit();
             render();
+            alignHeader();
         });
         measureFit();
         render();
+        alignHeader();
         document.fonts?.ready.then(() => {
             measureFit();
             render();
+            alignHeader();
         });
     })();
 </script>
