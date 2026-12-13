@@ -2,8 +2,8 @@
 "
 " On read, escapes are shown as [b#rrggbb] (bold), [#rrggbb] (plain) and []
 " (reset). On write, the tags are turned back into ANSI escape codes, so the
-" file on disk keeps real ANSI. F2 shows the raw escapes, F4 returns to the
-" tag view.
+" file on disk keeps real ANSI. F2 shows the tags, F3 hides them and paints
+" the text in its colors.
 if exists('g:loaded_ansi_vim')
   finish
 endif
@@ -59,14 +59,61 @@ function! s:Write() abort
   setlocal nomodified
 endfunction
 
+function! s:Spans() abort
+  call clearmatches()
+  let colors = {}
+  for lnum in range(1, line('$'))
+    let line = getline(lnum)
+    let pos = 0
+    let color = ''
+    while 1
+      let m = matchstrpos(line, '\[b\?#\x\{6}\]\|\[\]', pos)
+      if m[1] < 0
+        break
+      endif
+      let seg = strpart(line, pos, m[1] - pos)
+      if !empty(color) && !empty(seg)
+        if !has_key(colors, color)
+          let colors[color] = len(colors) + 1
+          execute 'highlight ansiP' . colors[color] . ' guifg=#' . color . ' ctermfg=NONE'
+        endif
+        call matchaddpos('ansiP' . colors[color], [[lnum, pos + 1, len(seg)]], 10)
+      endif
+      let token = m[0]
+      let color = token == '[]' ? '' : matchstr(token, '\x\{6}')
+      let pos = m[2]
+    endwhile
+    if !empty(color) && pos < len(line)
+      if !has_key(colors, color)
+        let colors[color] = len(colors) + 1
+        execute 'highlight ansiP' . colors[color] . ' guifg=#' . color . ' ctermfg=NONE'
+      endif
+      call matchaddpos('ansiP' . colors[color], [[lnum, pos + 1, len(line) - pos]], 10)
+    endif
+  endfor
+endfunction
+
+function! s:ColorView() abort
+  syntax clear
+  syntax match ansiTag /\[b\?#\x\{6}\]/ conceal
+  syntax match ansiResetTag /\[\]/ conceal
+  setlocal conceallevel=3 concealcursor=nvic
+  augroup ansi_color_view
+    autocmd! * <buffer>
+    execute 'autocmd TextChanged,InsertLeave <buffer> call <SID>Spans()'
+  augroup END
+  call s:Spans()
+  setlocal nomodified
+endfunction
+
 command! -buffer AnsiRaw
-      \ call setline(1, map(getline(1, '$'), {_, l -> s:Ansi(l)}))
-command! -buffer AnsiHex
-      \ call setline(1, map(getline(1, '$'), {_, l -> s:Hex(l)}))
-      \ | setlocal nomodified
+      \ | syntax clear | call clearmatches()
+      \ | autocmd! ansi_color_view * <buffer>
+      \ | call s:Highlight() | setlocal conceallevel=0 nomodified
+command! -buffer AnsiColor call s:ColorView()
 
 nnoremap <silent> <buffer> <F2> :AnsiRaw<CR>
-nnoremap <silent> <buffer> <F4> :AnsiHex<CR>
+nnoremap <silent> <buffer> <F3> :AnsiColor<CR>
 
 augroup ansi_hex
   autocmd!
