@@ -94,6 +94,10 @@ function! s:Spans() abort
 endfunction
 
 function! s:ColorView() abort
+  let mod = &modified
+  if match(getline(1, '$'), '\e\[') >= 0
+    call setline(1, map(getline(1, '$'), {_, l -> s:Hex(l)}))
+  endif
   syntax clear
   syntax match ansiTag /\[b\?#\x\{6}\]/ conceal
   syntax match ansiResetTag /\[\]/ conceal
@@ -103,17 +107,43 @@ function! s:ColorView() abort
     execute 'autocmd TextChanged,InsertLeave <buffer> call <SID>Spans()'
   augroup END
   call s:Spans()
-  setlocal nomodified
+  if !mod
+    setlocal nomodified
+  endif
 endfunction
 
-command! -buffer AnsiRaw
-      \ | syntax clear | call clearmatches()
-      \ | autocmd! ansi_color_view * <buffer>
-      \ | call s:Highlight() | setlocal conceallevel=0 nomodified
+function! s:ToRaw() abort
+  let mod = &modified
+  call setline(1, map(getline(1, '$'), {_, l -> s:Ansi(l)}))
+  syntax clear
+  call clearmatches()
+  execute 'autocmd! ansi_color_view * <buffer>'
+  setlocal conceallevel=0
+  if !mod
+    setlocal nomodified
+  endif
+endfunction
+
+function! s:ToHex() abort
+  let mod = &modified
+  call setline(1, map(getline(1, '$'), {_, l -> s:Hex(l)}))
+  syntax clear
+  call clearmatches()
+  execute 'autocmd! ansi_color_view * <buffer>'
+  call s:Highlight()
+  setlocal conceallevel=0
+  if !mod
+    setlocal nomodified
+  endif
+endfunction
+
+command! -buffer AnsiRaw call s:ToRaw()
+command! -buffer AnsiHex call s:ToHex()
 command! -buffer AnsiColor call s:ColorView()
 
 nnoremap <silent> <buffer> <F2> :AnsiRaw<CR>
 nnoremap <silent> <buffer> <F3> :AnsiColor<CR>
+nnoremap <silent> <buffer> <F4> :AnsiHex<CR>
 
 augroup ansi_hex
   autocmd!
