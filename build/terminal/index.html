@@ -116,25 +116,25 @@
         as="fetch"
         crossorigin
         type="application/wasm"
-        href="/static/zsh.wasm"
+        href="/static/zsh.wasm?v=9e331c56a3"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="/static/zsh.js"
+        href="/static/zsh.js?v=9e331c56a3"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="/static/zshrc.txt"
+        href="/static/zshrc.txt?v=9e331c56a3"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="/static/portfolio.json"
+        href="/static/portfolio.json?v=9e331c56a3"
     />
     <p class="terminal-help">
         Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
@@ -247,7 +247,10 @@
             " on ttys001\x1b[0m",
     );
 
-    const workerURL = "/static/js/zsh-worker.js";
+    const assetVersion = "9e331c56a3";
+    const workerURL =
+        "/static/js/zsh-worker.js?v=" +
+        assetVersion;
     const history = [];
     let index = 0,
         draft = "",
@@ -286,7 +289,11 @@
         };
         worker.onerror = () =>
             term.writeln("\r\nZsh could not start. Press Ctrl+C to restart.");
-        worker.postMessage({ cols: term.cols, rows: term.rows });
+        worker.postMessage({
+            cols: term.cols,
+            rows: term.rows,
+            version: assetVersion,
+        });
     }
     start();
 
