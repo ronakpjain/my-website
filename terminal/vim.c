@@ -1,5 +1,7 @@
 #include <emscripten.h>
 #include <stdlib.h>
+#include <sys/xattr.h>
+#include <time.h>
 #include <unistd.h>
 
 // Runs before main, after Emscripten has built environ. Module.ENV assignments
@@ -14,6 +16,16 @@ __attribute__((constructor)) static void browser_env(void) {
 int tgetent(char *buf, const char *term) { return 0; }
 
 int __wrap_isatty(int fd) { return fd >= 0 && fd <= 2; }
+// Extended attributes are not available in the browser filesystem.
+ssize_t getxattr(const char *path, const char *name, void *value, size_t size) {
+    return -1;
+}
+ssize_t listxattr(const char *path, char *list, size_t size) { return -1; }
+int setxattr(const char *path, const char *name, const void *value, size_t size,
+             int flags) {
+    return -1;
+}
+int removexattr(const char *path, const char *name) { return -1; }
 // The page owns the window dimensions, not Vim.
 void term_set_winsize(int height, int width) {}
 EM_JS(int, browser_cols, (), { return Module.cols; });

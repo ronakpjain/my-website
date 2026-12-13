@@ -12,6 +12,7 @@ VERSIONED_ASSETS = (
     "portfolio.json",
     "vim.js",
     "vim.wasm",
+    "vimrc.txt",
 )
 
 

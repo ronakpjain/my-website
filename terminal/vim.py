@@ -27,13 +27,15 @@ def build_vim(root, cache):
     if not (src / "auto/config.mk").exists():
         subprocess.run([
             "emconfigure", "./configure", "--host=wasm32-unknown-emscripten",
-            "--build=unknown-unknown-unix", "--with-features=small",
+            "--build=unknown-unknown-unix", "--with-features=normal",
             "--disable-gui", "--without-x", "--disable-nls", "--disable-darwin",
             "--disable-channel", "--disable-terminal", "--disable-netbeans",
             "--disable-libsodium", "--disable-gpm", "--disable-selinux",
             "--disable-acl", "--disable-canberra", "--disable-xsmp",
             "vim_cv_uname_output=Emscripten", "ac_cv_func_tgetent=no",
             "vim_cv_terminfo=no", "CFLAGS=-Os", f"LIBS={bridge}",
+            "ac_cv_func_timer_create=no", "vim_cv_timer_create=no",
+            "vim_cv_timer_create_with_lrt=no", "vim_cv_timer_create_works=no",
         ], cwd=src, check=True)
     # Enable Vim's native mode-dependent cursor sequences and alternate screen
     # in the small build; both are optional feature.h flags.

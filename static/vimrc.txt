@@ -1,0 +1,9 @@
+set conceallevel=3 concealcursor=nvic
+set noswapfile nobackup nowritebackup showmode laststatus=2 timeoutlen=200
+let &t_SI = "\<Esc>[6 q"
+let &t_EI = "\<Esc>[2 q"
+let &t_SR = "\<Esc>[4 q"
+syntax match ansiSequence /\e\[[0-9;]*m/ conceal
+nnoremap <F2> :set conceallevel=0<CR>
+nnoremap <F3> :set conceallevel=3<CR>
+let g:syntax_on = 1
