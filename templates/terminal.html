@@ -11,24 +11,6 @@
         type="application/wasm"
         href="{{ url_for('static', filename='zsh.wasm') }}?v={{ asset_version }}"
     />
-    <link
-        rel="preload"
-        as="fetch"
-        crossorigin
-        href="{{ url_for('static', filename='zsh.js') }}?v={{ asset_version }}"
-    />
-    <link
-        rel="preload"
-        as="fetch"
-        crossorigin
-        href="{{ url_for('static', filename='zshrc.txt') }}?v={{ asset_version }}"
-    />
-    <link
-        rel="preload"
-        as="fetch"
-        crossorigin
-        href="{{ url_for('static', filename='portfolio.json') }}?v={{ asset_version }}"
-    />
     <p class="terminal-help">
         Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
         commands
