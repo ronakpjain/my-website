@@ -50,7 +50,7 @@
         </script>
         <link
             rel="stylesheet"
-            href="/static/styles/index.css?v=7538fba4c7"
+            href="/static/styles/index.css?v=2c2ef08e58"
         />
         <link
             rel="stylesheet"
@@ -117,8 +117,8 @@
                 type="button"
                 id="zoom-level"
                 class="resume-zoom-level"
-                aria-label="Fit width"
-                title="Reset to fit width"
+                aria-label="Fit whole page"
+                title="Reset to fit whole page"
             >Fit</button>
             <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         </div>
@@ -159,7 +159,7 @@
 
         const measureFit = () => {
             const probe = document.createElement("div");
-            probe.style.width = "min(100%, 48rem, max(20rem, 74cqh))";
+            probe.style.width = "var(--resume-fit-width)";
             probe.style.height = "0";
             viewport.append(probe);
             fitWidth = probe.getBoundingClientRect().width;
@@ -189,7 +189,7 @@
             level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
                 "aria-label",
-                fit ? "Fit width" : steps[index] + " percent. Reset to fit",
+                fit ? "Fit whole page" : steps[index] + " percent. Reset to fit",
             );
             zoomOut.disabled = fit;
             zoomIn.disabled = index === steps.length - 1 || width >= maxWidth;
