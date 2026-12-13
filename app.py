@@ -14,6 +14,8 @@ VERSIONED_ASSETS = (
     "vim.wasm",
     "vimrc.txt",
     "vim/ansi.vim",
+    "vim/colors/catppuccin_mocha.vim",
+    "vim/colors/lists/default.vim",
 )
 
 

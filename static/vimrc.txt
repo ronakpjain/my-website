@@ -1,8 +1,8 @@
 set runtimepath^=~/.vim
-set conceallevel=2 concealcursor=nvic
 set noswapfile nobackup nowritebackup showmode laststatus=2 timeoutlen=200
 set t_Co=256 termguicolors
 let &t_SI = "\<Esc>[6 q"
 let &t_EI = "\<Esc>[2 q"
 let &t_SR = "\<Esc>[4 q"
 let g:syntax_on = 1
+colorscheme catppuccin_mocha
