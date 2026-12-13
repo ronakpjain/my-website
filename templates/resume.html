@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<main class="resume-page" aria-labelledby="resume-heading">
+<main class="resume-page is-fit" aria-labelledby="resume-heading">
     <header class="resume-header">
         <h1 id="resume-heading">Resume</h1>
         <div class="resume-actions">
@@ -25,51 +25,92 @@
             </a>
         </div>
     </header>
-    <div class="resume-frame" id="resume-frame">
-        <iframe
-            class="resume-viewer"
-            id="resume-viewer"
-            title="Ronak Jain resume PDF"
-            src="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=FitH"
-        ></iframe>
+    <div class="resume-viewport" id="resume-viewport">
+        <div class="resume-frame" id="resume-frame">
+            <iframe
+                class="resume-viewer"
+                id="resume-viewer"
+                title="Ronak Jain resume PDF"
+                src="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=Fit"
+            ></iframe>
+        </div>
     </div>
 </main>
 <script data-cfasync="false">
     (() => {
+        const page = document.querySelector(".resume-page");
+        const viewport = document.getElementById("resume-viewport");
+        const frame = document.getElementById("resume-frame");
         const viewer = document.getElementById("resume-viewer");
         const level = document.getElementById("zoom-level");
         const zoomOut = document.getElementById("zoom-out");
         const zoomIn = document.getElementById("zoom-in");
         const steps = [100, 110, 125, 150, 175, 200, 250, 300];
         let index = 0;
+        let fitWidth = frame.getBoundingClientRect().width;
+
+        const measureFit = () => {
+            const probe = document.createElement("div");
+            probe.style.width = "min(100%, 48rem, max(20rem, 74cqh))";
+            probe.style.height = "0";
+            viewport.append(probe);
+            fitWidth = probe.getBoundingClientRect().width;
+            probe.remove();
+        };
+
+        const setMode = (fit) => {
+            if (page.classList.contains("is-fit") === fit) return;
+            page.classList.toggle("is-fit", fit);
+            if (fit) {
+                frame.style.width = "";
+                viewer.src = "/Ronak_Jain_Resume.pdf?v=" + Date.now() + "#toolbar=0&view=Fit";
+            } else {
+                viewer.src = "/Ronak_Jain_Resume.pdf?v=" + Date.now() + "#toolbar=0&view=FitH";
+            }
+        };
 
         const render = () => {
-            const scale = steps[index];
-            viewer.style.width = scale + "%";
-            level.textContent = index ? scale + "%" : "Fit";
+            const fit = index === 0;
+            if (!fit) {
+                frame.style.width = Math.round(fitWidth * steps[index] / 100) + "px";
+            }
+            level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
                 "aria-label",
-                index
-                    ? scale + " percent. Reset to fit width"
-                    : "Fit width",
+                fit ? "Fit width" : steps[index] + " percent. Reset to fit",
             );
-            zoomOut.disabled = index === 0;
+            zoomOut.disabled = fit;
             zoomIn.disabled = index === steps.length - 1;
         };
 
         zoomOut.addEventListener("click", () => {
             index = Math.max(0, index - 1);
+            if (index === 0) setMode(true);
             render();
         });
         zoomIn.addEventListener("click", () => {
+            if (index === 0) {
+                measureFit();
+                setMode(false);
+            }
             index = Math.min(steps.length - 1, index + 1);
             render();
         });
         level.addEventListener("click", () => {
             index = 0;
+            setMode(true);
             render();
         });
+        addEventListener("resize", () => {
+            measureFit();
+            render();
+        });
+        measureFit();
         render();
+        document.fonts?.ready.then(() => {
+            measureFit();
+            render();
+        });
     })();
 </script>
 {% endblock %}
