@@ -523,6 +523,12 @@ a:hover {
     width: var(--resume-fit-width);
 }
 
+.resume-sheet {
+    height: 100%;
+    position: relative;
+    overflow: clip;
+}
+
 .resume-viewer {
     display: block;
     width: 100%;
@@ -562,13 +568,25 @@ a:hover {
     .resume-viewport {
         container-type: size;
         /* Leave room for the native PDF viewer around a US Letter page. */
-        --resume-fit-width: min(100%, 48rem, 78cqh);
+        --resume-fit-width: min(100%, 48rem, calc(100cqh * 17 / 22));
     }
 
-    .resume-page.is-fit .resume-viewer {
+    .resume-sheet[style] .resume-viewer {
         position: absolute;
+        width: 612px;
+        height: 792px;
         left: 50%;
+        transform: translateX(-50%) scale(var(--page-scale));
         transform-origin: top center;
+    }
+
+    @supports (-webkit-touch-callout: none) {
+        .resume-page:not(.is-fit) .resume-frame {
+            overflow-y: auto;
+        }
+        .resume-page:not(.is-fit) .resume-edge {
+            display: none;
+        }
     }
 
     .resume-header {

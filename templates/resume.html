@@ -26,12 +26,14 @@
     </header>
     <div class="resume-viewport" id="resume-viewport">
         <div class="resume-frame" id="resume-frame">
+            <div class="resume-sheet">
             <iframe
                 class="resume-viewer"
                 id="resume-viewer"
                 title="Ronak Jain resume PDF"
                 src="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=Fit"
             ></iframe>
+            </div>
             <span class="resume-edge resume-edge-left" aria-hidden="true"></span>
             <span class="resume-edge resume-edge-right" aria-hidden="true"></span>
         </div>
@@ -43,6 +45,7 @@
         const viewport = document.getElementById("resume-viewport");
         const frame = document.getElementById("resume-frame");
         const viewer = document.getElementById("resume-viewer");
+        const sheet = viewer.parentElement;
         const level = document.getElementById("zoom-level");
         const zoomOut = document.getElementById("zoom-out");
         const zoomIn = document.getElementById("zoom-in");
@@ -74,21 +77,22 @@
             const fit = index === 0;
             const maxWidth = viewport.clientWidth;
             let width = fitWidth;
-            if (fit && matchMedia("(max-width: 600px), (max-height: 700px)").matches) {
-                // Give mobile PDF readers a full Letter page at 96 dpi plus viewer margins.
-                const scale = Math.min(frame.clientWidth / 856, frame.clientHeight / 1120);
-                viewer.style.width = "856px";
-                viewer.style.height = "1120px";
-                viewer.style.transform = `translateX(-50%) scale(${scale})`;
-            } else {
-                viewer.style.width = "";
-                viewer.style.height = "";
-                viewer.style.transform = "";
-            }
             if (!fit) {
                 const target = Math.round(fitWidth * steps[index] / 100);
                 width = Math.min(target, maxWidth);
                 frame.style.width = width + "px";
+            }
+            const mobile = matchMedia("(max-width: 600px), (max-height: 700px)").matches;
+            // iOS Safari draws the PDF at its native Letter size in points.
+            const ios = CSS.supports("-webkit-touch-callout", "none");
+            if (mobile && (fit || ios)) {
+                const scale = fit
+                    ? Math.min(frame.clientWidth / 612, frame.clientHeight / 792)
+                    : frame.clientWidth / 612;
+                sheet.style.height = `${792 * scale}px`;
+                sheet.style.setProperty("--page-scale", scale);
+            } else {
+                sheet.removeAttribute("style");
             }
             level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
