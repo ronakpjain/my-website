@@ -27,9 +27,14 @@ def asset_version():
     return hashlib.sha1("|".join(parts).encode()).hexdigest()[:10]
 
 
+def css_version():
+    stat = (Path(app.static_folder) / "styles/index.css").stat()
+    return hashlib.sha1(f"{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:10]
+
+
 @app.context_processor
 def inject_asset_version():
-    return {"asset_version": asset_version()}
+    return {"asset_version": asset_version(), "css_version": css_version()}
 
 
 @app.route("/")
