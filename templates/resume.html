@@ -2,7 +2,7 @@
 
 {% block content %}
 <main class="resume-page is-fit" aria-labelledby="resume-heading">
-    <header class="resume-header">
+    <header class="resume-header" id="resume-header">
         <h1 id="resume-heading">Resume</h1>
         <div class="resume-actions">
             <div class="resume-zoom" role="group" aria-label="PDF zoom">
@@ -33,12 +33,15 @@
                 title="Ronak Jain resume PDF"
                 src="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=Fit"
             ></iframe>
+            <span class="resume-edge resume-edge-left" aria-hidden="true"></span>
+            <span class="resume-edge resume-edge-right" aria-hidden="true"></span>
         </div>
     </div>
 </main>
 <script data-cfasync="false">
     (() => {
         const page = document.querySelector(".resume-page");
+        const header = document.getElementById("resume-header");
         const viewport = document.getElementById("resume-viewport");
         const frame = document.getElementById("resume-frame");
         const viewer = document.getElementById("resume-viewer");
@@ -72,19 +75,19 @@
         const render = () => {
             const fit = index === 0;
             const maxWidth = viewport.clientWidth;
+            let width = fitWidth;
             if (!fit) {
                 const target = Math.round(fitWidth * steps[index] / 100);
-                frame.style.width = Math.min(target, maxWidth) + "px";
+                width = Math.min(target, maxWidth);
+                frame.style.width = width + "px";
             }
+            header.style.width = width + "px";
             level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
                 "aria-label",
                 fit ? "Fit width" : steps[index] + " percent. Reset to fit",
             );
             zoomOut.disabled = fit;
-            const width = fit
-                ? fitWidth
-                : Math.min(Math.round(fitWidth * steps[index] / 100), maxWidth);
             zoomIn.disabled = index === steps.length - 1 || width >= maxWidth;
         };
 

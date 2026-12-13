@@ -418,7 +418,7 @@ a:hover {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
+    margin: 0 auto 1rem;
 }
 
 .resume-actions {
@@ -501,6 +501,7 @@ a:hover {
 .resume-frame {
     height: 100%;
     margin-inline: auto;
+    position: relative;
     box-sizing: border-box;
     border: 1px solid #fab387;
     border-radius: 8px;
@@ -514,16 +515,32 @@ a:hover {
 
 .resume-viewer {
     display: block;
-    width: calc(100% + 24px);
+    width: 100%;
     height: 100%;
-    margin-left: -8px;
     border: 0;
     background: #1e1e2e;
 }
 
-.resume-page.is-fit .resume-viewer {
-    width: 100%;
-    margin-left: 0;
+/* Match the scrollbar strip on both sides so the page sits evenly. */
+.resume-edge {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    width: 18px;
+    background: #1e1e2e;
+    pointer-events: none;
+}
+
+.resume-edge-left {
+    left: 0;
+}
+
+.resume-edge-right {
+    right: 0;
+}
+
+.resume-page:not(.is-fit) .resume-edge {
+    display: block;
 }
 
 .resume-viewer p {
