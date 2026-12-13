@@ -73,6 +73,9 @@ async function edit(filename) {
     postMessage({ editing: true });
     try {
         const wasm = compileWasm(asset("../vim.wasm"));
+        const vimrc = await fetch(asset("../vimrc.txt")).then((response) =>
+            response.text(),
+        );
         if (typeof createVim === "undefined") importScripts(asset("../vim.js"));
         return await new Promise((resolve, reject) => {
             const keys = [];
@@ -85,14 +88,10 @@ async function edit(filename) {
                 arguments: [
                     "-N",
                     "-u",
-                    "NONE",
+                    "/home/you/.vimrc",
                     "-i",
                     "NONE",
                     "-n",
-                    "-c",
-                    "set noswapfile nobackup nowritebackup showmode laststatus=2 ttimeout ttimeoutlen=50",
-                    "-c",
-                    "set t_SI=\x1b[6\\ q t_EI=\x1b[2\\ q t_SR=\x1b[4\\ q",
                     "--",
                     ...(filename ? [filename] : []),
                 ],
@@ -116,6 +115,7 @@ async function edit(filename) {
                             );
                         }
                         module.FS.chdir(shell.FS.cwd());
+                        module.FS.writeFile("/home/you/.vimrc", vimrc);
                     },
                 ],
                 async waitForKeys(ms) {
