@@ -17,38 +17,13 @@ ls() {
     print
 }
 cat() {
-    setopt localoptions extendedglob
-    local file line color n rest label
+    local file first=1
     (( $# )) || { print 'Usage: cat <file>'; return 1; }
     for file; do
         [[ -f $file ]] || { print -u2 "cat: not a file: $file"; return 1; }
-        case ${file:a} in
-            $HOME/about.txt|$HOME/skills.txt) color='250;179;135' ;;
-            $HOME/experience/tesla.txt) color='243;139;168' ;;
-            $HOME/projects/roco.txt) color='203;166;247' ;;
-            $HOME/projects/fil.txt) color='166;227;161' ;;
-            $HOME/projects/per.txt) color='156;220;254' ;;
-            $HOME/projects/ronfire.txt) color='255;184;108' ;;
-            *) color='' ;;
-        esac
-        n=0
-        while IFS= read -r line || [[ -n $line ]]; do
-            (( n++ ))
-            if (( n == 1 )); then
-                print -r -- $'\e[1;38;2;'${color}m"$line"$'\e[0m'
-            elif [[ $line == ─* ]]; then
-                print -r -- $'\e[38;2;'${color}m"$line"$'\e[0m'
-            elif (( n == 2 )); then
-                print -r -- $'\e[38;2;136;139;156m'"$line"$'\e[0m'
-            elif [[ $line == 'github.com'* ]]; then
-                print -r -- $'\e[38;2;136;139;156m'"$line"$'\e[0m'
-            elif [[ $line == (#b)([A-Za-z/]+:)(*) ]]; then
-                print -r -- $'\e[38;2;'${color}m"$match[1]"$'\e[0m'"$match[2]"
-            else
-                print -r -- "$line"
-            fi
-        done < "$file"
-        print
+        (( first )) || print
+        first=0
+        print -r -- "$(<$file)"
     done
 }
 tree() {
@@ -87,5 +62,6 @@ help() {
     print -r -- "${peach}session${off}   ${blue}history${off}  ${blue}name${off} <name>  ${blue}whoami${off}  ${blue}clear${off}  ${blue}exit${off}"
     print -r -- ""
     print -r -- "${dim}try${off} ${blue}cat about.txt${off} ${dim}·${off} ${blue}grep FPGA${off} ${dim}·${off} ${blue}vim projects/roco.txt${off}"
+    print -r -- "${dim}in vim, F2 shows the ANSI color codes and F3 hides them${off}"
     print -r -- ""
 }
