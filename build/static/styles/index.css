@@ -413,19 +413,27 @@ a:hover {
 }
 
 .resume-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 0.75rem 1rem;
+    width: min(100%, 48rem, max(20rem, 74cqh));
     margin: 0 auto 1rem;
 }
 
-.resume-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-left: auto;
+.resume-header h1 {
+    justify-self: start;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.resume-zoom {
+    justify-self: center;
+}
+
+.resume-download {
+    justify-self: end;
+    white-space: nowrap;
 }
 
 .resume-zoom {
@@ -548,13 +556,25 @@ a:hover {
     text-align: center;
 }
 
-@media (max-width: 420px) {
-    .resume-actions {
-        flex-wrap: wrap;
-        gap: 0.5rem;
+@media (max-width: 600px), (max-height: 700px) {
+    .resume-header {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "title download"
+            "zoom zoom";
+    }
+
+    .resume-header h1 {
+        grid-area: title;
+    }
+
+    .resume-zoom {
+        grid-area: zoom;
+        margin-top: 0.25rem;
     }
 
     .resume-download {
+        grid-area: download;
         padding: 0.55rem 0.75rem;
         font-size: 0.78rem;
     }

@@ -4,26 +4,24 @@
 <main class="resume-page is-fit" aria-labelledby="resume-heading">
     <header class="resume-header" id="resume-header">
         <h1 id="resume-heading">Resume</h1>
-        <div class="resume-actions">
-            <div class="resume-zoom" role="group" aria-label="PDF zoom">
-                <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
-                <button
-                    type="button"
-                    id="zoom-level"
-                    class="resume-zoom-level"
-                    aria-label="Fit width"
-                    title="Reset to fit width"
-                >Fit</button>
-                <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-            </div>
-            <a class="resume-download" href="/Ronak_Jain_Resume.pdf" download>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                     stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                    <path d="M8 1v9M4 6l4 4 4-4M2 11v3h12v-3" />
-                </svg>
-                Download PDF
-            </a>
+        <div class="resume-zoom" role="group" aria-label="PDF zoom">
+            <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+            <button
+                type="button"
+                id="zoom-level"
+                class="resume-zoom-level"
+                aria-label="Fit width"
+                title="Reset to fit width"
+            >Fit</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         </div>
+        <a class="resume-download" href="/Ronak_Jain_Resume.pdf" download>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                 stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M8 1v9M4 6l4 4 4-4M2 11v3h12v-3" />
+            </svg>
+            Download PDF
+        </a>
     </header>
     <div class="resume-viewport" id="resume-viewport">
         <div class="resume-frame" id="resume-frame">
@@ -41,7 +39,6 @@
 <script data-cfasync="false">
     (() => {
         const page = document.querySelector(".resume-page");
-        const header = document.getElementById("resume-header");
         const viewport = document.getElementById("resume-viewport");
         const frame = document.getElementById("resume-frame");
         const viewer = document.getElementById("resume-viewer");
@@ -81,7 +78,6 @@
                 width = Math.min(target, maxWidth);
                 frame.style.width = width + "px";
             }
-            header.style.width = width + "px";
             level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
                 "aria-label",
