@@ -30,6 +30,8 @@ function instantiate(module, imports, done) {
     return {};
 }
 let written = 0;
+let version = "";
+const asset = (path) => (version ? `${path}?v=${version}` : path);
 const output = [];
 const decoder = new TextDecoder();
 function flush() {
@@ -70,8 +72,8 @@ async function edit(filename) {
     flush();
     postMessage({ editing: true });
     try {
-        const wasm = compileWasm("../vim.wasm");
-        if (typeof createVim === "undefined") importScripts("../vim.js");
+        const wasm = compileWasm(asset("../vim.wasm"));
+        if (typeof createVim === "undefined") importScripts(asset("../vim.js"));
         return await new Promise((resolve, reject) => {
             const keys = [];
             let notify;
@@ -209,15 +211,16 @@ onmessage = async ({ data }) => {
         return;
     }
     const home = "/home/you";
-    const wasm = compileWasm("../zsh.wasm");
-    const rc = fetch("../zshrc.txt").then((response) => {
+    version = data.version || "";
+    const wasm = compileWasm(asset("../zsh.wasm"));
+    const rc = fetch(asset("../zshrc.txt")).then((response) => {
         if (!response.ok) throw new Error("Cannot load .zshrc");
         return response.text();
     });
-    const files = fetch("../portfolio.json").then((response) =>
+    const files = fetch(asset("../portfolio.json")).then((response) =>
         response.json(),
     );
-    importScripts("../zsh.js");
+    importScripts(asset("../zsh.js"));
     const [rcText, fileTree] = await Promise.all([rc, files]);
     await createZsh({
         edit,

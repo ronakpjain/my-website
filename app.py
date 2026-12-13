@@ -1,26 +1,57 @@
+import hashlib
+from pathlib import Path
+
 from flask import Flask, render_template
 
 app = Flask(__name__)
+
+VERSIONED_ASSETS = (
+    "zsh.js",
+    "zsh.wasm",
+    "zshrc.txt",
+    "portfolio.json",
+    "vim.js",
+    "vim.wasm",
+)
+
+
+def asset_version():
+    parts = []
+    for name in VERSIONED_ASSETS:
+        stat = (Path(app.static_folder) / name).stat()
+        parts.append(f"{name}:{stat.st_size}:{stat.st_mtime_ns}")
+    return hashlib.sha1("|".join(parts).encode()).hexdigest()[:10]
+
+
+@app.context_processor
+def inject_asset_version():
+    return {"asset_version": asset_version()}
+
 
 @app.route("/")
 def home():
     return render_template("index.html", title="Home", alt_home="terminal")
 
+
 @app.route("/terminal/")
 def terminal():
     return render_template("terminal.html", title="Terminal", alt_home="home")
+
 
 @app.route("/projects/")
 def projects():
     return render_template("projects.html", title="Projects", alt_home="home")
 
+
 @app.route("/resume/")
 def resume():
     return render_template("resume.html", title="Resume", alt_home="home")
 
+
 @app.route("/blog/")
 def blog():
     return render_template("blog/index.html", title="Blog", alt_home="home")
+
 
 if __name__ == "__main__":
     app.run(debug=True)

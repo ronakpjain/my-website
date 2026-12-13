@@ -9,25 +9,25 @@
         as="fetch"
         crossorigin
         type="application/wasm"
-        href="{{ url_for('static', filename='zsh.wasm') }}"
+        href="{{ url_for('static', filename='zsh.wasm') }}?v={{ asset_version }}"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="{{ url_for('static', filename='zsh.js') }}"
+        href="{{ url_for('static', filename='zsh.js') }}?v={{ asset_version }}"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="{{ url_for('static', filename='zshrc.txt') }}"
+        href="{{ url_for('static', filename='zshrc.txt') }}?v={{ asset_version }}"
     />
     <link
         rel="preload"
         as="fetch"
         crossorigin
-        href="{{ url_for('static', filename='portfolio.json') }}"
+        href="{{ url_for('static', filename='portfolio.json') }}?v={{ asset_version }}"
     />
     <p class="terminal-help">
         Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
@@ -140,7 +140,10 @@
             " on ttys001\x1b[0m",
     );
 
-    const workerURL = "{{ url_for('static', filename='js/zsh-worker.js') }}";
+    const assetVersion = "{{ asset_version }}";
+    const workerURL =
+        "{{ url_for('static', filename='js/zsh-worker.js') }}?v=" +
+        assetVersion;
     const history = [];
     let index = 0,
         draft = "",
@@ -179,7 +182,11 @@
         };
         worker.onerror = () =>
             term.writeln("\r\nZsh could not start. Press Ctrl+C to restart.");
-        worker.postMessage({ cols: term.cols, rows: term.rows });
+        worker.postMessage({
+            cols: term.cols,
+            rows: term.rows,
+            version: assetVersion,
+        });
     }
     start();
 
