@@ -50,7 +50,7 @@
         </script>
         <link
             rel="stylesheet"
-            href="/static/styles/index.css?v=e5bcfe9424"
+            href="/static/styles/index.css?v=6861dff86b"
         />
         <link
             rel="stylesheet"
@@ -178,8 +178,10 @@
 
         const render = () => {
             const fit = index === 0;
+            const maxWidth = viewport.clientWidth;
             if (!fit) {
-                frame.style.width = Math.round(fitWidth * steps[index] / 100) + "px";
+                const target = Math.round(fitWidth * steps[index] / 100);
+                frame.style.width = Math.min(target, maxWidth) + "px";
             }
             level.textContent = fit ? "Fit" : steps[index] + "%";
             level.setAttribute(
@@ -187,7 +189,10 @@
                 fit ? "Fit width" : steps[index] + " percent. Reset to fit",
             );
             zoomOut.disabled = fit;
-            zoomIn.disabled = index === steps.length - 1;
+            const width = fit
+                ? fitWidth
+                : Math.min(Math.round(fitWidth * steps[index] / 100), maxWidth);
+            zoomIn.disabled = index === steps.length - 1 || width >= maxWidth;
         };
 
         zoomOut.addEventListener("click", () => {

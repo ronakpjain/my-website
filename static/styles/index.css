@@ -494,8 +494,7 @@ a:hover {
     flex: 1;
     min-height: 0;
     width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     scrollbar-color: #fab38780 transparent;
 }
 
@@ -515,8 +514,9 @@ a:hover {
 
 .resume-viewer {
     display: block;
-    width: 100%;
+    width: calc(100% + 32px);
     height: 100%;
+    margin-left: -16px;
     border: 0;
     background: #1e1e2e;
 }
