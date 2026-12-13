@@ -409,16 +409,67 @@ a:hover {
 }
 
 .resume-page {
-    width: min(100%, 48rem, max(20rem, 74cqh));
-    justify-content: center;
+    width: min(100%, 72rem);
 }
 
 .resume-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     margin-bottom: 1rem;
+}
+
+.resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.resume-zoom {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #fab38766;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fab3870d;
+}
+
+.resume-zoom button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: #fab387;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.resume-zoom button:not(:disabled):is(:hover, :focus-visible) {
+    background: #fab387;
+    color: #1e1e2e;
+    opacity: 1;
+}
+
+.resume-zoom button:focus-visible {
+    outline: 2px solid #fab387;
+    outline-offset: -3px;
+}
+
+.resume-zoom button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.resume-zoom .resume-zoom-level {
+    min-width: 3.5rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    border-inline: 1px solid #fab38740;
 }
 
 .resume-page h1 {
@@ -439,20 +490,41 @@ a:hover {
     font-weight: bold;
 }
 
-.resume-viewer {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    height: min(100%, 130cqw);
+.resume-frame {
+    flex: 1;
     min-height: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
     border: 1px solid #fab387;
     border-radius: 8px;
+    background: #1e1e2e;
+    scrollbar-color: #fab38780 transparent;
+}
+
+.resume-viewer {
+    display: block;
+    height: 100%;
+    margin-inline: auto;
+    border: 0;
     background: #1e1e2e;
 }
 
 .resume-viewer p {
     padding: 1rem;
     text-align: center;
+}
+
+@media (max-width: 420px) {
+    .resume-actions {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .resume-download {
+        padding: 0.55rem 0.75rem;
+        font-size: 0.78rem;
+    }
 }
 
 .xterm .xterm-viewport {

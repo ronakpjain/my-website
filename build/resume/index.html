@@ -111,26 +111,74 @@
 <main class="resume-page" aria-labelledby="resume-heading">
     <header class="resume-header">
         <h1 id="resume-heading">Resume</h1>
-        <a class="resume-download" href="/Ronak_Jain_Resume.pdf" download>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                 stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M8 1v9M4 6l4 4 4-4M2 11v3h12v-3" />
-            </svg>
-            Download PDF
-        </a>
+        <div class="resume-actions">
+            <div class="resume-zoom" role="group" aria-label="PDF zoom">
+                <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+                <button
+                    type="button"
+                    id="zoom-level"
+                    class="resume-zoom-level"
+                    aria-label="Fit width"
+                    title="Reset to fit width"
+                >Fit</button>
+                <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            </div>
+            <a class="resume-download" href="/Ronak_Jain_Resume.pdf" download>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                     stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M8 1v9M4 6l4 4 4-4M2 11v3h12v-3" />
+                </svg>
+                Download PDF
+            </a>
+        </div>
     </header>
-    <object
-        class="resume-viewer"
-        type="application/pdf"
-        data="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=Fit"
-        title="Ronak Jain resume PDF"
-    >
-        <p>
-            Your browser cannot display this PDF inline.
-            <a href="/Ronak_Jain_Resume.pdf">Open the resume PDF</a>.
-        </p>
-    </object>
+    <div class="resume-frame" id="resume-frame">
+        <iframe
+            class="resume-viewer"
+            id="resume-viewer"
+            title="Ronak Jain resume PDF"
+            src="/Ronak_Jain_Resume.pdf#toolbar=0&amp;view=FitH"
+        ></iframe>
+    </div>
 </main>
+<script data-cfasync="false">
+    (() => {
+        const viewer = document.getElementById("resume-viewer");
+        const level = document.getElementById("zoom-level");
+        const zoomOut = document.getElementById("zoom-out");
+        const zoomIn = document.getElementById("zoom-in");
+        const steps = [100, 110, 125, 150, 175, 200, 250, 300];
+        let index = 0;
+
+        const render = () => {
+            const scale = steps[index];
+            viewer.style.width = scale + "%";
+            level.textContent = index ? scale + "%" : "Fit";
+            level.setAttribute(
+                "aria-label",
+                index
+                    ? scale + " percent. Reset to fit width"
+                    : "Fit width",
+            );
+            zoomOut.disabled = index === 0;
+            zoomIn.disabled = index === steps.length - 1;
+        };
+
+        zoomOut.addEventListener("click", () => {
+            index = Math.max(0, index - 1);
+            render();
+        });
+        zoomIn.addEventListener("click", () => {
+            index = Math.min(steps.length - 1, index + 1);
+            render();
+        });
+        level.addEventListener("click", () => {
+            index = 0;
+            render();
+        });
+        render();
+    })();
+</script>
 </div>
 
         <footer class="site-footer">
