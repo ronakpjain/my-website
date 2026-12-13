@@ -72,18 +72,18 @@ async function edit(filename) {
     flush();
     postMessage({ editing: true });
     try {
-        const wasm = compileWasm(asset("../vim.wasm"));
+        const wasm = compileWasm(asset("../wasm/vim.wasm"));
         const [vimrc, ansiPlugin, colorscheme, colorList] = await Promise.all([
-            fetch(asset("../vimrc.txt")).then((response) => response.text()),
-            fetch(asset("../vim/ansi.vim")).then((response) => response.text()),
-            fetch(asset("../vim/colors/catppuccin_mocha.vim")).then((response) =>
+            fetch(asset("../terminal/vimrc.txt")).then((response) => response.text()),
+            fetch(asset("../terminal/vim/ansi.vim")).then((response) => response.text()),
+            fetch(asset("../terminal/vim/colors/catppuccin_mocha.vim")).then((response) =>
                 response.text(),
             ),
-            fetch(asset("../vim/colors/lists/default.vim")).then((response) =>
+            fetch(asset("../terminal/vim/colors/lists/default.vim")).then((response) =>
                 response.text(),
             ),
         ]);
-        if (typeof createVim === "undefined") importScripts(asset("../vim.js"));
+        if (typeof createVim === "undefined") importScripts(asset("../wasm/vim.js"));
         return await new Promise((resolve, reject) => {
             const keys = [];
             let notify;
@@ -234,15 +234,15 @@ onmessage = async ({ data }) => {
     }
     const home = "/home/you";
     version = data.version || "";
-    const wasm = compileWasm(asset("../zsh.wasm"));
-    const rc = fetch(asset("../zshrc.txt")).then((response) => {
+    const wasm = compileWasm(asset("../wasm/zsh.wasm"));
+    const rc = fetch(asset("../terminal/zshrc.txt")).then((response) => {
         if (!response.ok) throw new Error("Cannot load .zshrc");
         return response.text();
     });
-    const files = fetch(asset("../portfolio.json")).then((response) =>
+    const files = fetch(asset("../terminal/portfolio.json")).then((response) =>
         response.json(),
     );
-    importScripts(asset("../zsh.js"));
+    importScripts(asset("../wasm/zsh.js"));
     const [rcText, fileTree] = await Promise.all([rc, files]);
     await createZsh({
         edit,

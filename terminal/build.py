@@ -95,6 +95,8 @@ def build_wasm():
         "-sEXPORTED_RUNTIME_METHODS=FS,ENV -sMODULARIZE -sEXPORT_NAME=createZsh -sENVIRONMENT=worker "
         "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=2097152",
     ], cwd=source, check=True)
+    (STATIC / "wasm").mkdir(exist_ok=True)
+    (STATIC / "licenses").mkdir(exist_ok=True)
     for name in ("zsh.js", "zsh.wasm"):
-        shutil.copyfile(source / "Src" / name, STATIC / name)
-    shutil.copyfile(source / "LICENCE", STATIC / "zsh-license.txt")
+        shutil.copyfile(source / "Src" / name, STATIC / "wasm" / name)
+    shutil.copyfile(source / "LICENCE", STATIC / "licenses/zsh-license.txt")

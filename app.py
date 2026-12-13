@@ -6,16 +6,16 @@ from flask import Flask, render_template
 app = Flask(__name__)
 
 VERSIONED_ASSETS = (
-    "zsh.js",
-    "zsh.wasm",
-    "zshrc.txt",
-    "portfolio.json",
-    "vim.js",
-    "vim.wasm",
-    "vimrc.txt",
-    "vim/ansi.vim",
-    "vim/colors/catppuccin_mocha.vim",
-    "vim/colors/lists/default.vim",
+    "wasm/zsh.js",
+    "wasm/zsh.wasm",
+    "terminal/zshrc.txt",
+    "terminal/portfolio.json",
+    "wasm/vim.js",
+    "wasm/vim.wasm",
+    "terminal/vimrc.txt",
+    "terminal/vim/ansi.vim",
+    "terminal/vim/colors/catppuccin_mocha.vim",
+    "terminal/vim/colors/lists/default.vim",
 )
 
 

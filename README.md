@@ -18,7 +18,7 @@ python freeze.py
 Remove `.wasm-build/zsh-5.9.2/` and `.wasm-build/vim-9.1.1000/` to reconfigure after changing toolchains.
 
 The terminal starts an interactive Zsh in a browser worker. Try `help`,
-`echo $ZSH_VERSION`, or `mandelbrot`. `static/zshrc.txt` sets the prompt and
+`echo $ZSH_VERSION`, or `mandelbrot`. `static/terminal/zshrc.txt` sets the prompt and
 portfolio commands. `terminal/programs.c` adds the C builtins. Files and
 shell state last until reload. External processes and pipelines that
 require `fork()` are unavailable.
@@ -26,4 +26,4 @@ require `fork()` are unavailable.
 `vim about.txt` loads Vim on demand, sharing the shell's `/home` and `/tmp`
 through Emscripten PROXYFS. `:wq` writes changes for this tab; `:q!` discards them.
 The browser modifications in `terminal/vim.py` and `terminal/vim.c` are
-distributed under the [Vim license](static/vim-license.txt).
+distributed under the [Vim license](static/licenses/vim-license.txt).

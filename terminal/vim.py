@@ -102,6 +102,9 @@ def build_vim(root, cache):
         "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=4194304 "
         "-sEXPORTED_RUNTIME_METHODS=FS,ENV,PROXYFS -lproxyfs.js",
     ], cwd=src, check=True)
+    (root / "static/wasm").mkdir(exist_ok=True)
+    (root / "static/licenses").mkdir(exist_ok=True)
     for name in ("vim.js", "vim.wasm"):
-        shutil.copyfile(src / name, root / "static" / name)
-    shutil.copyfile(src.parent / "runtime/doc/uganda.txt", root / "static/vim-license.txt")
+        shutil.copyfile(src / name, root / "static/wasm" / name)
+    shutil.copyfile(src.parent / "runtime/doc/uganda.txt",
+                    root / "static/licenses/vim-license.txt")
