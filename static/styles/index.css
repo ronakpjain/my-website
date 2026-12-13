@@ -506,6 +506,7 @@ a:hover {
     border: 1px solid #fab387;
     border-radius: 8px;
     background: #1e1e2e;
+    overflow: hidden;
 }
 
 .resume-page.is-fit .resume-frame {
