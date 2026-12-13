@@ -62,6 +62,6 @@ help() {
     print -r -- "${peach}session${off}   ${blue}history${off}  ${blue}name${off} <name>  ${blue}whoami${off}  ${blue}clear${off}  ${blue}exit${off}"
     print -r -- ""
     print -r -- "${dim}try${off} ${blue}cat about.txt${off} ${dim}·${off} ${blue}grep FPGA${off} ${dim}·${off} ${blue}vim projects/roco.txt${off}"
-    print -r -- "${dim}in vim, F2 raw ANSI, F3 colored text, F4 [#hex] tags${off}"
+    print -r -- "${dim}in vim, F2 raw ANSI, F4 [#hex] tags, F3 back to colors${off}"
     print -r -- ""
 }
