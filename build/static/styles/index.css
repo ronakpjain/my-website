@@ -514,9 +514,8 @@ a:hover {
 
 .resume-viewer {
     display: block;
-    width: calc(100% + 32px);
+    width: calc(100% + 16px);
     height: 100%;
-    margin-left: -16px;
     border: 0;
     background: #1e1e2e;
 }
