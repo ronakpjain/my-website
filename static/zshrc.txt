@@ -16,14 +16,44 @@ ls() {
     done
     print
 }
+_emit() {
+    local rest=$1 pre tag bold out=""
+    local -a parts
+    while [[ $rest == *'['*']'* ]]; do
+        pre=${rest%%\[*}
+        rest=${rest#*\[}
+        tag=${rest%%\]*}
+        rest=${rest#*\]}
+        out+=$pre
+        if [[ $tag == "" ]]; then
+            out+=$'\e[0m'
+            continue
+        fi
+        bold=""
+        if [[ $tag == b* ]]; then
+            bold="1;"
+            tag=${tag#b}
+        fi
+        parts=(${(s:,:)tag})
+        if (( $#parts == 3 )) && [[ $parts[1] == <-> && $parts[2] == <-> && $parts[3] == <-> ]]; then
+            out+=$'\e['${bold}$'38;2;'${parts[1]}';'${parts[2]}';'${parts[3]}$'m'
+        else
+            out+="[$tag]"
+        fi
+    done
+    print -rn -- "$out$rest"
+}
 cat() {
-    local file first=1
+    local file line first=1
     (( $# )) || { print 'Usage: cat <file>'; return 1; }
     for file; do
         [[ -f $file ]] || { print -u2 "cat: not a file: $file"; return 1; }
         (( first )) || print
         first=0
-        print -r -- "$(<$file)"
+        while IFS= read -r line || [[ -n $line ]]; do
+            _emit "$line"
+            print
+        done < "$file"
     done
 }
 tree() {
@@ -62,6 +92,6 @@ help() {
     print -r -- "${peach}session${off}   ${blue}history${off}  ${blue}name${off} <name>  ${blue}whoami${off}  ${blue}clear${off}  ${blue}exit${off}"
     print -r -- ""
     print -r -- "${dim}try${off} ${blue}cat about.txt${off} ${dim}·${off} ${blue}grep FPGA${off} ${dim}·${off} ${blue}vim projects/roco.txt${off}"
-    print -r -- "${dim}in vim, F2 shows the ANSI color codes and F3 hides them${off}"
+    print -r -- "${dim}in vim, F3 hides the [r,g,b] tags and F2 shows them${off}"
     print -r -- ""
 }
