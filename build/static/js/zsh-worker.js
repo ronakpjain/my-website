@@ -73,9 +73,15 @@ async function edit(filename) {
     postMessage({ editing: true });
     try {
         const wasm = compileWasm(asset("../vim.wasm"));
-        const [vimrc, ansiPlugin] = await Promise.all([
+        const [vimrc, ansiPlugin, colorscheme, colorList] = await Promise.all([
             fetch(asset("../vimrc.txt")).then((response) => response.text()),
             fetch(asset("../vim/ansi.vim")).then((response) => response.text()),
+            fetch(asset("../vim/colors/catppuccin_mocha.vim")).then((response) =>
+                response.text(),
+            ),
+            fetch(asset("../vim/colors/lists/default.vim")).then((response) =>
+                response.text(),
+            ),
         ]);
         if (typeof createVim === "undefined") importScripts(asset("../vim.js"));
         return await new Promise((resolve, reject) => {
@@ -121,6 +127,16 @@ async function edit(filename) {
                         module.FS.writeFile(
                             "/home/you/.vim/plugin/ansi.vim",
                             ansiPlugin,
+                        );
+                        module.FS.mkdirTree("/home/you/.vim/colors");
+                        module.FS.writeFile(
+                            "/home/you/.vim/colors/catppuccin_mocha.vim",
+                            colorscheme,
+                        );
+                        module.FS.mkdirTree("/home/you/.vim/colors/lists");
+                        module.FS.writeFile(
+                            "/home/you/.vim/colors/lists/default.vim",
+                            colorList,
                         );
                     },
                 ],
