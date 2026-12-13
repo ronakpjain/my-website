@@ -13,6 +13,7 @@ VERSIONED_ASSETS = (
     "vim.js",
     "vim.wasm",
     "vimrc.txt",
+    "vim/ansi.vim",
 )
 
 

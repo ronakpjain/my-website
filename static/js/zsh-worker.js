@@ -73,9 +73,10 @@ async function edit(filename) {
     postMessage({ editing: true });
     try {
         const wasm = compileWasm(asset("../vim.wasm"));
-        const vimrc = await fetch(asset("../vimrc.txt")).then((response) =>
-            response.text(),
-        );
+        const [vimrc, ansiPlugin] = await Promise.all([
+            fetch(asset("../vimrc.txt")).then((response) => response.text()),
+            fetch(asset("../vim/ansi.vim")).then((response) => response.text()),
+        ]);
         if (typeof createVim === "undefined") importScripts(asset("../vim.js"));
         return await new Promise((resolve, reject) => {
             const keys = [];
@@ -116,6 +117,11 @@ async function edit(filename) {
                         }
                         module.FS.chdir(shell.FS.cwd());
                         module.FS.writeFile("/home/you/.vimrc", vimrc);
+                        module.FS.mkdirTree("/home/you/.vim/plugin");
+                        module.FS.writeFile(
+                            "/home/you/.vim/plugin/ansi.vim",
+                            ansiPlugin,
+                        );
                     },
                 ],
                 async waitForKeys(ms) {
