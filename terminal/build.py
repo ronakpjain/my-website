@@ -13,10 +13,38 @@ CACHE = ROOT / ".wasm-build"
 STATIC = ROOT / "static"
 VERSION = "zsh-5.9.2"
 SHA256 = "36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81"
+OUTPUTS = (
+    STATIC / "wasm/zsh.js",
+    STATIC / "wasm/zsh.wasm",
+    STATIC / "wasm/vim.js",
+    STATIC / "wasm/vim.wasm",
+    STATIC / "licenses/zsh-license.txt",
+    STATIC / "licenses/vim-license.txt",
+)
+
+
+def input_digest():
+    """Hash only the sources that change the wasm outputs."""
+    digest = hashlib.sha256()
+    sources = sorted(
+        path
+        for pattern in ("*.c", "*.h", "*.py")
+        for path in (ROOT / "terminal").glob(pattern)
+    )
+    for path in sources:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def build_wasm():
     CACHE.mkdir(exist_ok=True)
+    stamp = CACHE / "outputs.sha256"
+    digest = input_digest()
+    if stamp.exists() and stamp.read_text() == digest and all(
+        path.exists() for path in OUTPUTS
+    ):
+        return
     local_sdk = CACHE / "emsdk/upstream/emscripten"
     if (local_sdk / "emcc").exists():
         os.environ["PATH"] = str(local_sdk) + os.pathsep + os.environ["PATH"]
@@ -100,3 +128,4 @@ def build_wasm():
     for name in ("zsh.js", "zsh.wasm"):
         shutil.copyfile(source / "Src" / name, STATIC / "wasm" / name)
     shutil.copyfile(source / "LICENCE", STATIC / "licenses/zsh-license.txt")
+    stamp.write_text(digest)
