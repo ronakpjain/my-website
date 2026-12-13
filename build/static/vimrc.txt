@@ -1,49 +1,8 @@
+set runtimepath^=~/.vim
 set conceallevel=2 concealcursor=nvic
 set noswapfile nobackup nowritebackup showmode laststatus=2 timeoutlen=200
 set t_Co=256 termguicolors
 let &t_SI = "\<Esc>[6 q"
 let &t_EI = "\<Esc>[2 q"
 let &t_SR = "\<Esc>[4 q"
-
-syntax match ansiPeachBold /\e\[1;38;2;250;179;135m/ conceal cchar=▮
-syntax match ansiPeach /\e\[38;2;250;179;135m/ conceal cchar=▮
-highlight ansiPeachBold guifg=#fab387 ctermfg=216
-highlight ansiPeach guifg=#fab387 ctermfg=216
-syntax match ansiSoftBold /\e\[1;38;2;166;173;200m/ conceal cchar=▮
-syntax match ansiSoft /\e\[38;2;166;173;200m/ conceal cchar=▮
-highlight ansiSoftBold guifg=#a6adc8 ctermfg=250
-highlight ansiSoft guifg=#a6adc8 ctermfg=250
-syntax match ansiDimBold /\e\[1;38;2;136;139;156m/ conceal cchar=▮
-syntax match ansiDim /\e\[38;2;136;139;156m/ conceal cchar=▮
-highlight ansiDimBold guifg=#888b9c ctermfg=245
-highlight ansiDim guifg=#888b9c ctermfg=245
-syntax match ansiBlueBold /\e\[1;38;2;137;180;250m/ conceal cchar=▮
-syntax match ansiBlue /\e\[38;2;137;180;250m/ conceal cchar=▮
-highlight ansiBlueBold guifg=#89b4fa ctermfg=111
-highlight ansiBlue guifg=#89b4fa ctermfg=111
-syntax match ansiPinkBold /\e\[1;38;2;243;139;168m/ conceal cchar=▮
-syntax match ansiPink /\e\[38;2;243;139;168m/ conceal cchar=▮
-highlight ansiPinkBold guifg=#f38ba8 ctermfg=211
-highlight ansiPink guifg=#f38ba8 ctermfg=211
-syntax match ansiPurpleBold /\e\[1;38;2;203;166;247m/ conceal cchar=▮
-syntax match ansiPurple /\e\[38;2;203;166;247m/ conceal cchar=▮
-highlight ansiPurpleBold guifg=#cba6f7 ctermfg=183
-highlight ansiPurple guifg=#cba6f7 ctermfg=183
-syntax match ansiGreenBold /\e\[1;38;2;166;227;161m/ conceal cchar=▮
-syntax match ansiGreen /\e\[38;2;166;227;161m/ conceal cchar=▮
-highlight ansiGreenBold guifg=#a6e3a1 ctermfg=157
-highlight ansiGreen guifg=#a6e3a1 ctermfg=157
-syntax match ansiSkyBold /\e\[1;38;2;156;220;254m/ conceal cchar=▮
-syntax match ansiSky /\e\[38;2;156;220;254m/ conceal cchar=▮
-highlight ansiSkyBold guifg=#9cdcfe ctermfg=159
-highlight ansiSky guifg=#9cdcfe ctermfg=159
-syntax match ansiAmberBold /\e\[1;38;2;255;184;108m/ conceal cchar=▮
-syntax match ansiAmber /\e\[38;2;255;184;108m/ conceal cchar=▮
-highlight ansiAmberBold guifg=#ffb86c ctermfg=215
-highlight ansiAmber guifg=#ffb86c ctermfg=215
-syntax match ansiReset /\e\[0m/ conceal cchar=·
-highlight Conceal guifg=#585b70 ctermfg=240
-highlight ansiReset guifg=#585b70 ctermfg=240
-nnoremap <F2> :set conceallevel=0<CR>
-nnoremap <F3> :set conceallevel=3<CR>
 let g:syntax_on = 1
