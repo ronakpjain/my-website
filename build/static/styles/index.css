@@ -259,14 +259,6 @@ a:hover {
     border: 2px solid #fab387;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 18px 50px -22px #000000cc;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.terminal-window:focus-within {
-    box-shadow:
-        0 0 0 3px #fab3871f,
-        0 22px 60px -18px #000000e6;
 }
 
 #terminal-container {
