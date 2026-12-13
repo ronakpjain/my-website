@@ -156,7 +156,9 @@
 
     function edit(next, position = next.length, clear = false) {
         // xterm delays wrapping until the first character on the next row.
-        const width = prompt.replace(/\x1b\[[0-9;]*m/g, "").length;
+        // Strip every escape sequence: the prompt starts with a private
+        // bracketed-paste marker that is not an SGR color.
+        const width = prompt.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").length;
         const row = (n) => Math.max(0, Math.floor((width + n - 1) / term.cols));
         const up = (n) => (n ? `\x1b[${n}A` : "");
         if (
