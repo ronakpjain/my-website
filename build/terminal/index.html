@@ -116,12 +116,8 @@
         as="fetch"
         crossorigin
         type="application/wasm"
-        href="/static/zsh.wasm?v=6b4915fca8"
+        href="/static/zsh.wasm?v=c42b43e140"
     />
-    <p class="terminal-help">
-        Try <strong>vim about.txt</strong> &middot; <strong>help</strong> for
-        commands
-    </p>
     <div class="terminal-window">
         <div id="terminal-container"></div>
     </div>
@@ -180,17 +176,6 @@
     });
     fit.observe(container);
     if (!isNarrow) term.focus();
-    const hint = document.querySelector(".terminal-help");
-    const shellHint = hint.innerHTML;
-    // Browser shortcuts can consume Escape before xterm receives it.
-    hint.addEventListener("pointerdown", (event) => {
-        if (event.target.matches("button")) event.preventDefault();
-    });
-    hint.addEventListener("click", (event) => {
-        if (!editing || !event.target.matches("button")) return;
-        term.focus();
-        handleInput("\x1b");
-    });
     const keys = {
         escape: "\x1b",
         tab: "\t",
@@ -228,8 +213,16 @@
             timeString +
             " on ttys001\x1b[0m",
     );
+    term.writeln("");
+    term.writeln("\x1b[1;38;2;250;179;135mronak@Olympus\x1b[0m");
+    term.writeln(
+        "\x1b[38;2;166;173;200mEE @ Purdue \x1b[38;2;88;91;112m·\x1b[0m\x1b[38;2;166;173;200m prev. Tesla SWE intern\x1b[0m",
+    );
+    term.writeln(
+        "type \x1b[38;2;137;180;250mhelp\x1b[0m \x1b[38;2;88;91;112m·\x1b[0m \x1b[38;2;137;180;250mvim about.txt\x1b[0m \x1b[38;2;88;91;112m·\x1b[0m \x1b[38;2;137;180;250mmandelbrot\x1b[0m",
+    );    term.writeln("");
 
-    const assetVersion = "6b4915fca8";
+    const assetVersion = "c42b43e140";
     const workerURL =
         "/static/js/zsh-worker.js?v=" +
         assetVersion;
@@ -250,9 +243,6 @@
                 term.options.convertEol = !editing;
                 // Vim sets its own cursor shape; restore the shell's bar on exit.
                 term.write(editing ? "\x1b[2 q" : "\x1b[5 q");
-                hint.innerHTML = editing
-                    ? "<strong>i</strong> insert · <button>Esc</button> normal · <strong>:wq</strong> save · <strong>:q!</strong> discard"
-                    : shellHint;
             }
             if (data.text) term.write(data.text);
             if (data.ready) {
