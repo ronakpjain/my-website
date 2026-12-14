@@ -5,6 +5,11 @@
     .site-footer { display: none; }
     .roco-frame { display: block; width: 100%; height: 100%; border: 0; }
 </style>
+<h1 class="sr-only">Roco RISC-V SoC</h1>
+<p class="sr-only">
+    Roco is a dual-core RISC-V computer with its own C compiler and operating
+    system, built for a Lattice ECP5 FPGA.
+</p>
 <iframe title="Roco dual-hart SoC explorer" class="roco-frame"
         src="{{ url_for('roco_explorer') }}"></iframe>
 {% endblock %}

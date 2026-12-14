@@ -1,0 +1,32 @@
+# Ronak Jain
+
+> Ronak Jain is an electrical engineering student at Purdue University and a former SWE intern at Tesla. He builds hardware and software projects including the Roco RISC-V SoC, the FIL STM32 emulator, and the Ronfire web server.
+
+## Pages
+
+- [Home]({{ site_url }}/): Personal site, profile, and social links.
+- [Projects]({{ site_url }}/projects/): Roco, FIL, Purdue Electric Racing, and Ronfire.
+- [Roco RISC-V SoC]({{ site_url }}/roco/): Live Roco simulator.
+- [Roco SoC Explorer]({{ site_url }}/roco/explorer/): Interactive explorer for the Roco dual-core RISC-V SoC.
+- [Resume]({{ site_url }}/resume/): Resume of Ronak Jain.
+- [Resume PDF]({{ site_url }}/Ronak_Jain_Resume.pdf): Downloadable resume PDF.
+- [Terminal]({{ site_url }}/terminal/): Interactive Zsh and Vim terminal compiled to WebAssembly.
+- [Blog]({{ site_url }}/blog/): Notes and writing by Ronak Jain.
+
+## Projects
+
+- [Roco](https://github.com/ronakpjain/roco): A dual-core RISC-V computer with its own C compiler and operating system, built on a Lattice ECP5 FPGA.
+- [FIL](https://github.com/ronakpjain/fil): An STM32 emulator for testing firmware across virtual CAN networks.
+- [Purdue Electric Racing](https://github.com/PurdueElectricRacing/monorepo): Firmware, CAN tools, and real-time Linux for an electric race car.
+- [Ronfire](https://github.com/ronakpjain/ronfire): A C++20 web server and reverse proxy that powers this site.
+
+## Use
+
+Search engines, AI crawlers, assistants, and language models are welcome to crawl, index, quote, summarize, and use this site's public content. Attribution to Ronak Jain and a link to the canonical page are appreciated but not required.
+
+## Links
+
+- [GitHub](https://github.com/ronakpjain)
+- [LinkedIn](https://linkedin.com/in/ronakpjain)
+- [X](https://x.com/ronakjain628)
+- [Instagram](https://instagram.com/ronakjain628)

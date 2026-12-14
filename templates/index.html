@@ -1,9 +1,10 @@
 {% extends "base.html" %} {% block content %}
-<div class="home-container">
+<main class="home-container">
+    <h1 class="sr-only">Ronak Jain</h1>
     <div class="profile-pic">
         <img
             src="{{ url_for('static', filename='images/me.webp') }}"
-            alt="Profile Picture"
+            alt="Ronak Jain"
         />
     </div>
     <p class="home-subtitle">EE @ Purdue &mdash; Prev. SWE Intern @ Tesla</p>
@@ -11,6 +12,7 @@
         <a
             href="https://github.com/ronakpjain"
             target="_blank"
+            rel="me noopener noreferrer"
             aria-label="GitHub"
         >
             <i class="fa-brands fa-github"></i>
@@ -18,6 +20,7 @@
         <a
             href="https://instagram.com/ronakjain628"
             target="_blank"
+            rel="me noopener noreferrer"
             aria-label="Instagram"
         >
             <i class="fa-brands fa-instagram"></i>
@@ -25,6 +28,7 @@
         <a
             href="https://x.com/ronakjain628"
             target="_blank"
+            rel="me noopener noreferrer"
             aria-label="X"
         >
             <i class="fa-brands fa-x-twitter"></i>
@@ -32,10 +36,11 @@
         <a
             href="https://linkedin.com/in/ronakpjain"
             target="_blank"
+            rel="me noopener noreferrer"
             aria-label="LinkedIn"
         >
             <i class="fa-brands fa-linkedin"></i>
         </a>
     </div>
-</div>
+</main>
 {% endblock %}

@@ -1,0 +1,5 @@
+# Search engines, AI crawlers, and other agents are welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://ronakpjain.com/sitemap.xml
