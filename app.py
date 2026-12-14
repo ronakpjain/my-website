@@ -52,6 +52,19 @@ def projects():
     return render_template("projects.html", title="Projects", alt_home="home")
 
 
+@app.route("/roco/")
+def roco():
+    return render_template("roco.html", title="Roco SoC", alt_home="home")
+
+
+@app.route("/roco/explorer/")
+def roco_explorer():
+    root = Path(app.root_path)
+    explorer = (root.parent / "roco/soc/model/roco.html").read_text()
+    theme = (root / "templates/roco.css").read_text()
+    return explorer.replace("</style>", f"\n{theme}\n</style>", 1)
+
+
 @app.route("/resume/")
 def resume():
     return render_template("resume.html", title="Resume", alt_home="home")

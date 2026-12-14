@@ -5,6 +5,9 @@
 Built with xterm.js and font-awesome icons
 
 Run `python freeze.py` with Emscripten 7.0.5 and make on PATH.
+The `/roco/` explorer builds from a sibling `../roco` checkout. Its
+`soc/model` standalone target also needs Verilator 5.054 and riscv64-elf
+binutils. The frozen site includes the entire simulator.
 Before freezing, it downloads and verifies the Zsh 5.9.2 and Vim 9.1.1000 sources
 and builds WebAssembly locally. It also detects a project-local SDK:
 

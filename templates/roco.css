@@ -1,0 +1,66 @@
+@font-face {
+    font-family: Hack;
+    src: url(/static/fonts/Hack-Regular.woff2) format("woff2");
+}
+@font-face {
+    font-family: Hack;
+    src: url(/static/fonts/Hack-Bold.woff2) format("woff2");
+    font-weight: 700;
+}
+:root {
+    --edge: #45475a;
+    --muted: #a6adc8;
+    --mint: #a6e3a1;
+    --blue: #89b4fa;
+}
+body, nav { background: #1e1e2e; color: #cdd6f4; }
+body, body *, #system text, #schematic text, #pipeline button, #pipeline .conductor {
+    font-family: Hack, monospace !important;
+}
+body { font-size: 13px; }
+::selection { background: #fab387; color: #1e1e2e; }
+header { display: none; }
+main { width: calc(100% - 2rem); margin: 0 auto 1rem; }
+nav { margin-bottom: .3rem; gap: .45rem; }
+nav::before { content: 'roco'; color: #cba6f7; font-size: 1.2rem; font-weight: bold; margin-right: .7rem; }
+article, .filters, .watch, #connections { background: #181825; }
+button, select, label, .filters select, .filters input, .signal input {
+    background: #313244;
+    border-color: #45475a;
+    color: #cdd6f4;
+}
+button:hover, select:hover, label:hover { border-color: #fab387; }
+#run { background: #fab387; color: #1e1e2e; }
+#pipeline [aria-pressed=true], #connections .chosen {
+    background: #cba6f71c;
+    border-color: #cba6f7;
+    color: #cba6f7;
+}
+#pipeline h2 { padding: 10px; gap: .4rem; }
+#pipeline footer { padding: 9px 13px; }
+#pipeline em { color: #cba6f7; }
+#pipeline b { color: #fab387; }
+#pipeline .canvas.night {
+    --paper: #181825;
+    --strip: #262639;
+    --surface: #313244;
+    --line: #6c7086;
+    --ink: #cdd6f4;
+    --secondary: #bac2de;
+    --control: #cba6f7;
+    --signal: #a6e3a1;
+    --tint: #253b36;
+    --violet: #403353;
+}
+#system { max-height: max(490px, 100dvh - 202px); }
+#schematic, #lanes { width: min(100%, max(1050px, calc((100dvh - 202px) * 2.0645))); margin: auto; }
+#system .portCell text { font-size: 10px; }
+#system text, #schematic text { font-size: 13px; }
+#pipeline .conductor:is(.chosen,:hover), .signal:hover { background: #313244; }
+#pipeline .bundleScroll button { font-size: 11px; }
+@media (max-width: 800px) {
+    main { width: calc(100% - 1rem); }
+    nav::before { display: none; }
+    button, select, label { padding: 7px; }
+    #pipeline footer { font-size: 11px; }
+}

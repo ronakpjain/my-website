@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Roco SoC | Ronak Jain</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="/static/fonts/Hack-Regular.woff2" />
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="/static/fonts/Hack-Bold.woff2" />
+        <style>
+            html { background: #1e1e2e; }
+            .fonts-loading body { visibility: hidden; }
+            @font-face {
+                font-family: "Hack";
+                src: url("/static/fonts/Hack-Regular.woff2")
+                    format("woff2");
+                font-weight: 400;
+                font-style: normal;
+                font-display: block;
+            }
+            @font-face {
+                font-family: "Hack Bold";
+                src: url("/static/fonts/Hack-Bold.woff2")
+                    format("woff2");
+                font-weight: 700;
+                font-style: normal;
+                font-display: block;
+            }
+            @font-face {
+                font-family: "Hack Italic";
+                src: url("/static/fonts/Hack-Italic.woff2")
+                    format("woff2");
+                font-weight: 400;
+                font-style: italic;
+                font-display: block;
+            }
+        </style>
+        <script data-cfasync="false">
+            if (document.fonts) {
+                const fonts = [
+                    document.fonts.load('400 16px "Hack"'),
+                    document.fonts.load('700 16px "Hack Bold"'),
+                ];
+                window.siteFontsReady = Promise.allSettled(fonts).then(() => {
+                    document.documentElement.classList.remove("fonts-loading");
+                });
+                document.documentElement.classList.add("fonts-loading");
+            }
+        </script>
+        <link
+            rel="stylesheet"
+            href="/static/styles/index.css?v=cb21db4c26"
+        />
+        <link
+            rel="stylesheet"
+            href="/static/fontawesome/css/all.min.css"
+        />
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="/static/images/favicon.svg"
+        />
+        <link
+            rel="icon"
+            href="/static/images/favicon.ico"
+            sizes="any"
+        />
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/static/images/apple-touch-icon.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/static/images/favicon-32x32.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/static/images/favicon-16x16.png"
+        />
+        <link
+            rel="manifest"
+            href="/static/manifests/site.webmanifest"
+        />
+    </head>
+    <body>
+        <header class="site-header">
+            <a class="title" href="/">Ronak Jain</a>
+            <nav class="nav" aria-label="Main">
+                <a class="view-switch" href="/">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
+                         stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 9l8-7 8 7M4 8v9h4v-6h4v6h4V8" />
+                    </svg>
+                    Home
+                </a>
+                <a href="/projects/">Projects</a>
+                <a href="/resume/">Resume</a>
+            </nav>
+        </header>
+
+        <div class="content">
+<style>
+    .site-header { width: min(96rem, calc(100% - 2rem)); padding-block: .45rem; }
+    .content { margin-block: .3rem; width: min(98rem, 100%); }
+    .site-footer { display: none; }
+    .roco-frame { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+<iframe title="Roco dual-hart SoC explorer" class="roco-frame"
+        src="/roco/explorer/"></iframe>
+</div>
+
+        <footer class="site-footer">
+            Ronak Jain 2026 &mdash; Built on
+            <a href="https://github.com/ronakpjain/ronfire" target="_blank"
+                >ronfire</a
+            >
+            🔥 &mdash; Terminal:
+            <a href="https://www.zsh.org/">Zsh</a> and
+            <a href="https://www.vim.org/">Vim</a> compiled with
+            <a href="https://emscripten.org/">Emscripten</a> in
+            <a href="https://xtermjs.org/">xterm.js</a> &mdash; Icons:
+            <a href="https://fontawesome.com">Font Awesome</a>
+        </footer>
+    </body>
+</html>
