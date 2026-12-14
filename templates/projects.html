@@ -25,7 +25,6 @@
     {% call project("roco", "Roco", "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
         "A dual-core RISC-V computer with its own C compiler and operating system.",
         "https://github.com/ronakpjain/roco") %}
-        <a href="{{ url_for('roco') }}">Explore the live SoC &rarr;</a>
         <p class="project-meta">November 2026 &ndash; Present</p>
         <ul>
             <li>
@@ -52,6 +51,12 @@
             <span class="project-tag">C++20</span>
             <span class="project-tag">Verilator</span>
         </div>
+        <a class="project-repo" href="{{ url_for('roco') }}" style="margin-right: 1.5rem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linejoin="round" style="vertical-align: -0.15em" aria-hidden="true">
+                <path d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/>
+            </svg> Open simulator &rarr;
+        </a>
     {% endcall %}
 
     {% call project("fil", "FIL", "M2 17h5V7h10v10h5",

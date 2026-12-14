@@ -23,7 +23,7 @@ header { display: none; }
 main { width: calc(100% - 2rem); margin: 0 auto 1rem; }
 nav { margin-bottom: .3rem; gap: .45rem; }
 nav::before { content: 'roco'; color: #cba6f7; font-size: 1.2rem; font-weight: bold; margin-right: .7rem; }
-article, .filters, .watch, #connections { background: #181825; }
+article, .filters, .watch { background: #181825; }
 button, select, label, .filters select, .filters input, .signal input {
     background: #313244;
     border-color: #45475a;
@@ -31,7 +31,7 @@ button, select, label, .filters select, .filters input, .signal input {
 }
 button:hover, select:hover, label:hover { border-color: #fab387; }
 #run { background: #fab387; color: #1e1e2e; }
-#pipeline [aria-pressed=true], #connections .chosen {
+#pipeline [aria-pressed=true] {
     background: #cba6f71c;
     border-color: #cba6f7;
     color: #cba6f7;
@@ -57,7 +57,8 @@ button:hover, select:hover, label:hover { border-color: #fab387; }
 #system .portCell text { font-size: 10px; }
 #system text, #schematic text { font-size: 13px; }
 #pipeline .conductor:is(.chosen,:hover), .signal:hover { background: #313244; }
-#pipeline .bundleScroll button { font-size: 11px; }
+#pipeline .bundleRows button { font-size: 11px; }
+#wiring { --edge: #45475a; --surface: #262637; --panel: #181825; --accent: #fab387; --wire: #9381b0; }
 @media (max-width: 800px) {
     main { width: calc(100% - 1rem); }
     nav::before { display: none; }
