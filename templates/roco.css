@@ -46,7 +46,6 @@ button:hover:not(:disabled), select:hover:not(:disabled), label:hover { border-c
 #pipeline footer { padding: 9px 13px; }
 #pipeline .canvas.night {
     --paper: #181825;
-    --grid-dot: rgba(166, 173, 200, 0.08);
     --strip: #242436;
     --surface: #313244;
     --line: #6c7086;
