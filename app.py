@@ -62,7 +62,8 @@ def roco_explorer():
     root = Path(app.root_path)
     explorer = (root.parent / "roco/soc/model/roco.html").read_text()
     theme = (root / "templates/roco.css").read_text()
-    return explorer.replace("</style>", f"\n{theme}\n</style>", 1)
+    before, end, after = explorer.rpartition("</style>")
+    return before + theme + end + after
 
 
 @app.route("/resume/")
