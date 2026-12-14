@@ -1,9 +1,11 @@
 import hashlib
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, Response, render_template, url_for
 
 app = Flask(__name__)
+
+SITE_URL = "https://ronakpjain.com"
 
 VERSIONED_ASSETS = (
     "wasm/zsh.js",
@@ -74,6 +76,28 @@ def resume():
 @app.route("/blog/")
 def blog():
     return render_template("blog/index.html", title="Blog", alt_home="home")
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    paths = sorted(
+        url_for(rule.endpoint)
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint != "static"
+        and rule.endpoint != "sitemap"
+        and "GET" in rule.methods
+        and not rule.arguments
+    )
+    entries = "\n".join(
+        f"  <url><loc>{SITE_URL}{path}</loc></url>" for path in paths
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n"
+        "</urlset>\n"
+    )
+    return Response(xml, mimetype="application/xml")
 
 
 if __name__ == "__main__":

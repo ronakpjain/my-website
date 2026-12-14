@@ -5,6 +5,7 @@
 Built with xterm.js and font-awesome icons
 
 Run `python freeze.py` with Emscripten 7.0.5 and make on PATH.
+`/sitemap.xml` is generated from the Flask routes during the freeze.
 The `/roco/` explorer builds from a sibling `../roco` checkout. Its
 `soc/model` standalone target also needs Verilator 5.054 and riscv64-elf
 binutils. The frozen site includes the entire simulator.
