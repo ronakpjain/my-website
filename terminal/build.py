@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -21,6 +22,7 @@ OUTPUTS = (
     STATIC / "licenses/zsh-license.txt",
     STATIC / "licenses/vim-license.txt",
 )
+MANIFEST = ROOT / "terminal/manifest.json"
 
 
 def input_digest():
@@ -37,14 +39,41 @@ def input_digest():
     return digest.hexdigest()
 
 
+def output_hashes():
+    return {
+        str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in OUTPUTS
+    }
+
+
+def manifest_matches(digest=None):
+    if not all(path.is_file() for path in OUTPUTS) or not MANIFEST.is_file():
+        return False
+    try:
+        manifest = json.loads(MANIFEST.read_text())
+    except (OSError, ValueError):
+        return False
+    return manifest == {
+        "input_digest": digest or input_digest(),
+        "outputs": output_hashes(),
+    }
+
+
+def write_manifest(digest):
+    MANIFEST.write_text(
+        json.dumps(
+            {"input_digest": digest, "outputs": output_hashes()},
+            indent=4,
+        )
+        + "\n"
+    )
+
+
 def build_wasm():
-    CACHE.mkdir(exist_ok=True)
-    stamp = CACHE / "outputs.sha256"
     digest = input_digest()
-    if stamp.exists() and stamp.read_text() == digest and all(
-        path.exists() for path in OUTPUTS
-    ):
+    if manifest_matches(digest):
         return
+    CACHE.mkdir(exist_ok=True)
     local_sdk = CACHE / "emsdk/upstream/emscripten"
     if (local_sdk / "emcc").exists():
         os.environ["PATH"] = str(local_sdk) + os.pathsep + os.environ["PATH"]
@@ -128,4 +157,4 @@ def build_wasm():
     for name in ("zsh.js", "zsh.wasm"):
         shutil.copyfile(source / "Src" / name, STATIC / "wasm" / name)
     shutil.copyfile(source / "LICENCE", STATIC / "licenses/zsh-license.txt")
-    stamp.write_text(digest)
+    write_manifest(digest)

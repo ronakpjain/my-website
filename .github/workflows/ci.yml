@@ -75,13 +75,24 @@ jobs:
                     | sha256sum --check --strict
                   echo "ROCO_EXPLORER_HTML=$RUNNER_TEMP/roco/roco.html" >> "$GITHUB_ENV"
 
+            - name: Check terminal Wasm manifest
+              id: terminal-wasm
+              run: |
+                  if python -c "from terminal.build import manifest_matches; raise SystemExit(not manifest_matches())"; then
+                    echo "needs-build=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "needs-build=true" >> "$GITHUB_OUTPUT"
+                  fi
+
             - name: Cache Emscripten SDK
+              if: steps.terminal-wasm.outputs.needs-build == 'true'
               uses: actions/cache@v6
               with:
                   path: .wasm-build/emsdk
                   key: emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ runner.os }}-${{ runner.arch }}
 
             - name: Install Emscripten
+              if: steps.terminal-wasm.outputs.needs-build == 'true'
               run: |
                   set -euo pipefail
                   if [ ! -x .wasm-build/emsdk/emsdk ]; then
@@ -91,21 +102,14 @@ jobs:
                   .wasm-build/emsdk/emsdk install "$EMSCRIPTEN_VERSION"
                   .wasm-build/emsdk/emsdk activate "$EMSCRIPTEN_VERSION"
 
-            - name: Cache terminal Wasm build
-              uses: actions/cache@v6
-              with:
-                  path: |
-                      .wasm-build/vim-9.1.1000
-                      .wasm-build/zsh-5.9.2
-                      .wasm-build/vim-9.1.1000.tar.gz
-                      .wasm-build/zsh-5.9.2.tar.xz
-                      .wasm-build/outputs.sha256
-                  key: terminal-wasm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terminal/*.c', 'terminal/*.h', 'terminal/*.py') }}
-
             - name: Freeze site
+              env:
+                  TERMINAL_WASM_NEEDS_BUILD: ${{ steps.terminal-wasm.outputs.needs-build }}
               run: |
                   set -eo pipefail
-                  source .wasm-build/emsdk/emsdk_env.sh >/dev/null 2>&1
+                  if [ "$TERMINAL_WASM_NEEDS_BUILD" = "true" ]; then
+                    source .wasm-build/emsdk/emsdk_env.sh >/dev/null 2>&1
+                  fi
                   python freeze.py
 
             - name: Check frozen site
