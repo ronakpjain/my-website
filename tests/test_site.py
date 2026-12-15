@@ -1,11 +1,15 @@
 import json
+import os
 import re
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlparse
 
+import app as app_module
 from app import PERSON_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_URLS, app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -270,6 +274,71 @@ class SiteTests(unittest.TestCase):
         self.assertRegex(home, r'/static/styles/index\.css\?v=[0-9a-f]{10}"')
         terminal = self.responses["/terminal/"].get_data(as_text=True)
         self.assertRegex(terminal, r'/static/wasm/zsh\.wasm\?v=[0-9a-f]{10}"')
+
+    def test_versions_follow_content_not_mtimes(self):
+        names = (*app_module.VERSIONED_ASSETS, "styles/index.css")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in names:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(f"original:{name}".encode())
+            with mock.patch.object(app_module.app, "_static_folder", str(root)):
+                app_module._file_digest.cache_clear()
+                bundle = app_module.asset_version()
+                css = app_module.css_version()
+                self.assertRegex(bundle, r"^[0-9a-f]{10}$")
+                self.assertRegex(css, r"^[0-9a-f]{10}$")
+                self.assertGreater(app_module._file_digest.cache_info().maxsize, 0)
+
+                before = app_module._file_digest.cache_info()
+                self.assertEqual(app_module.asset_version(), bundle)
+                self.assertEqual(app_module.css_version(), css)
+                after = app_module._file_digest.cache_info()
+                self.assertEqual(
+                    after.hits - before.hits,
+                    len(app_module.VERSIONED_ASSETS) + 1,
+                )
+                self.assertEqual(after.misses, before.misses)
+
+                for name in names:
+                    target = root / name
+                    stat = target.stat()
+                    os.utime(
+                        target,
+                        ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000),
+                    )
+                self.assertEqual(app_module.asset_version(), bundle)
+                self.assertEqual(app_module.css_version(), css)
+
+                worker = root / "js/zsh-worker.js"
+                content = worker.read_bytes()
+                worker.write_bytes(bytes([content[0] ^ 1]) + content[1:])
+                self.assertEqual(worker.stat().st_size, len(content))
+                self.assertNotEqual(app_module.asset_version(), bundle)
+                self.assertEqual(app_module.css_version(), css)
+
+                stylesheet = root / "styles/index.css"
+                content = stylesheet.read_bytes()
+                stylesheet.write_bytes(bytes([content[0] ^ 1]) + content[1:])
+                self.assertEqual(stylesheet.stat().st_size, len(content))
+                self.assertNotEqual(app_module.css_version(), css)
+                app_module._file_digest.cache_clear()
+
+    def test_terminal_bundle_version_only_computed_on_terminal_route(self):
+        with mock.patch(
+            "app.asset_version", wraps=app_module.asset_version
+        ) as version:
+            for path in PAGES:
+                self.assertEqual(self.client.get(path).status_code, 200)
+            self.assertEqual(version.call_count, 1)
+        with mock.patch(
+            "app.asset_version", wraps=app_module.asset_version
+        ) as version:
+            self.assertEqual(self.client.get("/").status_code, 200)
+            version.assert_not_called()
+            self.assertEqual(self.client.get("/terminal/").status_code, 200)
+            version.assert_called_once()
 
     def test_frozen_build_matches_flask_routes(self):
         self.assertTrue(BUILD.is_dir(), "run python freeze.py before the site checks")

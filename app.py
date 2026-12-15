@@ -2,6 +2,7 @@ import hashlib
 import html
 import json
 import os
+from functools import lru_cache
 from pathlib import Path
 
 from flask import Flask, Response, render_template, request, url_for
@@ -34,20 +35,31 @@ VERSIONED_ASSETS = (
     "terminal/vim/ansi.vim",
     "terminal/vim/colors/catppuccin_mocha.vim",
     "terminal/vim/colors/lists/default.vim",
+    "js/zsh-worker.js",
 )
 
 
+@lru_cache(maxsize=64)
+def _file_digest(path, size, mtime_ns, ctime_ns):
+    with open(path, "rb") as file:
+        return hashlib.file_digest(file, "sha1").hexdigest()
+
+
+def _content_digest(path):
+    stat = Path(path).stat()
+    return _file_digest(str(path), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
 def asset_version():
-    parts = []
-    for name in VERSIONED_ASSETS:
-        stat = (Path(app.static_folder) / name).stat()
-        parts.append(f"{name}:{stat.st_size}:{stat.st_mtime_ns}")
+    parts = [
+        f"{name}:{_content_digest(Path(app.static_folder) / name)}"
+        for name in VERSIONED_ASSETS
+    ]
     return hashlib.sha1("|".join(parts).encode()).hexdigest()[:10]
 
 
 def css_version():
-    stat = (Path(app.static_folder) / "styles/index.css").stat()
-    return hashlib.sha1(f"{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:10]
+    return _content_digest(Path(app.static_folder) / "styles/index.css")[:10]
 
 
 def build_structured_data(page_type, title, description):
@@ -108,7 +120,6 @@ def build_structured_data(page_type, title, description):
 @app.context_processor
 def inject_site_context():
     return {
-        "asset_version": asset_version(),
         "css_version": css_version(),
         "site_url": SITE_URL,
         "canonical_url": SITE_URL + request.path,
@@ -139,6 +150,7 @@ def terminal():
         ),
         page_type="WebPage",
         alt_home="home",
+        asset_version=asset_version(),
     )
 
 
