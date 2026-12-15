@@ -21,6 +21,12 @@ python freeze.py
 
 Remove `.wasm-build/zsh-5.9.2/` and `.wasm-build/vim-9.1.1000/` to reconfigure after changing toolchains.
 
+After freezing, run the site checks:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
 The terminal starts an interactive Zsh in a browser worker. Try `help`,
 `echo $ZSH_VERSION`, or `mandelbrot`. `static/terminal/zshrc.txt` sets the prompt and
 portfolio commands. `terminal/programs.c` adds the C builtins. Files and
