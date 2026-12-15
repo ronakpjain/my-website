@@ -44,7 +44,8 @@ After freezing, run the site checks:
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs Ruff on every push to `main` and pull request. The production
+GitHub Actions runs Ruff on pushes to `master` and pull requests, except
+README-only changes. The production
 build job downloads the prebuilt `roco.html` asset from
 `https://github.com/ronakpjain/roco/releases/download/explorer-<fullsha>/roco.html`,
 verifies its pinned SHA256, and passes its local path to `freeze.py` and the site
