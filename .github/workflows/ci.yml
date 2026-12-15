@@ -14,9 +14,11 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    ROCO_COMMIT: 98683634edad1454ad96c0f476034da779652124
+    # Coordinator: replace both placeholders with the published Roco commit
+    # and the SHA256 of its explorer-<fullsha>/roco.html release asset.
+    ROCO_COMMIT: REPLACE_WITH_ROCO_FULL_SHA
+    ROCO_EXPLORER_SHA256: REPLACE_WITH_ROCO_HTML_SHA256
     EMSCRIPTEN_VERSION: "7.0.5"
-    VERILATOR_VERSION: "5.054"
 
 jobs:
     lint:
@@ -52,15 +54,6 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Check out Roco explorer source
-              run: |
-                  set -euo pipefail
-                  git init -q ../roco
-                  git -C ../roco remote add origin https://github.com/ronakpjain/roco.git
-                  git -C ../roco fetch --depth 1 origin "$ROCO_COMMIT"
-                  git -C ../roco checkout --detach -q FETCH_HEAD
-                  git -C ../roco rev-parse --short HEAD
-
             - name: Set up Python
               uses: actions/setup-python@v7
               with:
@@ -71,38 +64,16 @@ jobs:
             - name: Install site dependencies
               run: python -m pip install --disable-pip-version-check -r requirements.txt
 
-            - name: Install native build dependencies
+            - name: Download prebuilt Roco explorer
               run: |
                   set -euo pipefail
-                  sudo apt-get update
-                  sudo apt-get install -y --no-install-recommends \
-                    autoconf binutils-riscv64-linux-gnu bison ca-certificates flex help2man \
-                    libfl-dev libgtest-dev ninja-build xz-utils
-                  sudo ln -sf /usr/bin/riscv64-linux-gnu-as /usr/local/bin/riscv64-elf-as
-                  sudo ln -sf /usr/bin/riscv64-linux-gnu-ld /usr/local/bin/riscv64-elf-ld
-                  sudo ln -sf /usr/bin/riscv64-linux-gnu-objcopy /usr/local/bin/riscv64-elf-objcopy
-
-            - name: Cache Verilator
-              id: verilator-cache
-              uses: actions/cache@v6
-              with:
-                  path: ${{ runner.temp }}/verilator
-                  key: verilator-${{ env.VERILATOR_VERSION }}-${{ runner.os }}-${{ runner.arch }}
-
-            - name: Build Verilator
-              if: steps.verilator-cache.outputs.cache-hit != 'true'
-              run: |
-                  set -euo pipefail
-                  git clone --depth 1 --branch "v$VERILATOR_VERSION" \
-                    https://github.com/verilator/verilator.git "$RUNNER_TEMP/verilator-src"
-                  cd "$RUNNER_TEMP/verilator-src"
-                  autoconf
-                  ./configure --prefix="$RUNNER_TEMP/verilator"
-                  make -j"$(nproc)"
-                  make install
-
-            - name: Add Verilator to PATH
-              run: echo "$RUNNER_TEMP/verilator/bin" >> "$GITHUB_PATH"
+                  mkdir -p "$RUNNER_TEMP/roco"
+                  curl --fail --location --silent --show-error --retry 3 \
+                    "https://github.com/ronakpjain/roco/releases/download/explorer-${ROCO_COMMIT}/roco.html" \
+                    -o "$RUNNER_TEMP/roco/roco.html"
+                  echo "${ROCO_EXPLORER_SHA256}  $RUNNER_TEMP/roco/roco.html" \
+                    | sha256sum --check --strict
+                  echo "ROCO_EXPLORER_HTML=$RUNNER_TEMP/roco/roco.html" >> "$GITHUB_ENV"
 
             - name: Cache Emscripten SDK
               uses: actions/cache@v6
@@ -130,25 +101,6 @@ jobs:
                       .wasm-build/zsh-5.9.2.tar.xz
                       .wasm-build/outputs.sha256
                   key: terminal-wasm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terminal/*.c', 'terminal/*.h', 'terminal/*.py') }}
-
-            - name: Cache pinned Roco toolchain
-              id: roco-tools
-              uses: actions/cache@v6
-              with:
-                  path: |
-                      ../roco/cc/build/roco_cc
-                      ../roco/cc/build/roco_as
-                      ../roco/cc/build/roco_ld
-                  key: roco-tools-ubuntu24-${{ runner.arch }}-${{ env.ROCO_COMMIT }}
-
-            - name: Build Roco toolchain
-              if: steps.roco-tools.outputs.cache-hit != 'true'
-              run: |
-                  set -euo pipefail
-                  cmake -S ../roco/cc -B ../roco/cc/build -G Ninja \
-                    -DCMAKE_CXX_COMPILER=g++ -DROCO_BUILD_DOCS=OFF
-                  cmake --build ../roco/cc/build --parallel "$(nproc)" \
-                    --target roco_cc roco_as roco_ld
 
             - name: Freeze site
               run: |

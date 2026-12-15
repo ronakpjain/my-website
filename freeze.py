@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from subprocess import run
 
@@ -10,6 +11,7 @@ freezer = Freezer(app)
 
 
 if __name__ == "__main__":
-    run(["make", "-C", Path(app.root_path).parent / "roco/soc/model", "standalone"], check=True)
+    if not os.environ.get("ROCO_EXPLORER_HTML"):
+        run(["make", "-C", Path(app.root_path).parent / "roco/soc/model", "standalone"], check=True)
     build_wasm()
     freezer.freeze()

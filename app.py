@@ -1,6 +1,7 @@
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 
 from flask import Flask, Response, render_template, request, url_for
@@ -169,10 +170,17 @@ def roco():
     )
 
 
+def roco_explorer_html():
+    override = os.environ.get("ROCO_EXPLORER_HTML")
+    if override:
+        return Path(override)
+    return Path(app.root_path).parent / "roco/soc/model/roco.html"
+
+
 @app.route("/roco/explorer/")
 def roco_explorer():
     root = Path(app.root_path)
-    explorer = (root.parent / "roco/soc/model/roco.html").read_text()
+    explorer = roco_explorer_html().read_text()
     theme = (root / "templates/roco.css").read_text()
     title = "Roco SoC Explorer | Ronak Jain"
     description = (
