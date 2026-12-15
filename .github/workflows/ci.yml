@@ -21,29 +21,6 @@ env:
     EMSCRIPTEN_VERSION: "7.0.5"
 
 jobs:
-    lint:
-        name: Lint
-        runs-on: ubuntu-24.04
-        timeout-minutes: 10
-        steps:
-            - name: Check out
-              uses: actions/checkout@v7
-              with:
-                  persist-credentials: false
-
-            - name: Set up Python
-              uses: actions/setup-python@v7
-              with:
-                  python-version: "3.13"
-                  cache: pip
-                  cache-dependency-path: requirements-lint.txt
-
-            - name: Install Ruff
-              run: python -m pip install --disable-pip-version-check -r requirements-lint.txt
-
-            - name: Ruff
-              run: ruff check .
-
     production-build:
         name: Production build
         runs-on: ubuntu-24.04
@@ -59,10 +36,13 @@ jobs:
               with:
                   python-version: "3.13"
                   cache: pip
-                  cache-dependency-path: requirements.txt
+                  cache-dependency-path: "requirements*.txt"
 
             - name: Install site dependencies
-              run: python -m pip install --disable-pip-version-check -r requirements.txt
+              run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+
+            - name: Ruff
+              run: ruff check .
 
             - name: Download prebuilt Roco explorer
               run: |
