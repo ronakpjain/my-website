@@ -27,6 +27,11 @@ After freezing, run the site checks:
 python -m unittest discover -s tests -v
 ```
 
+GitHub Actions runs Ruff on every push to `main` and pull request. The production
+build job checks out `roco` at the commit pinned in `.github/workflows/ci.yml`
+as the sibling `../roco`, builds with Emscripten and Verilator, freezes the site,
+and runs the same checks against the fresh `build/`.
+
 The terminal starts an interactive Zsh in a browser worker. Try `help`,
 `echo $ZSH_VERSION`, or `mandelbrot`. `static/terminal/zshrc.txt` sets the prompt and
 portfolio commands. `terminal/programs.c` adds the C builtins. Files and

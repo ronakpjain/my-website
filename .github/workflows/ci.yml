@@ -1,0 +1,148 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+env:
+    ROCO_COMMIT: 98683634edad1454ad96c0f476034da779652124
+    EMSCRIPTEN_VERSION: "7.0.5"
+    VERILATOR_VERSION: "5.054"
+
+jobs:
+    lint:
+        name: Lint
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - name: Check out
+              uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Python
+              uses: actions/setup-python@v7
+              with:
+                  python-version: "3.13"
+                  cache: pip
+                  cache-dependency-path: requirements-lint.txt
+
+            - name: Install Ruff
+              run: python -m pip install --disable-pip-version-check -r requirements-lint.txt
+
+            - name: Ruff
+              run: ruff check .
+
+    production-build:
+        name: Production build
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        steps:
+            - name: Check out site
+              uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: Check out Roco explorer source
+              run: |
+                  set -euo pipefail
+                  git init -q ../roco
+                  git -C ../roco remote add origin https://github.com/ronakpjain/roco.git
+                  git -C ../roco fetch --depth 1 origin "$ROCO_COMMIT"
+                  git -C ../roco checkout --detach -q FETCH_HEAD
+                  git -C ../roco rev-parse --short HEAD
+
+            - name: Set up Python
+              uses: actions/setup-python@v7
+              with:
+                  python-version: "3.13"
+                  cache: pip
+                  cache-dependency-path: requirements.txt
+
+            - name: Install site dependencies
+              run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+            - name: Install native build dependencies
+              run: |
+                  set -euo pipefail
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends \
+                    binutils-riscv64-linux-gnu libgtest-dev
+                  sudo ln -sf /usr/bin/riscv64-linux-gnu-as /usr/local/bin/riscv64-elf-as
+                  sudo ln -sf /usr/bin/riscv64-linux-gnu-ld /usr/local/bin/riscv64-elf-ld
+                  sudo ln -sf /usr/bin/riscv64-linux-gnu-objcopy /usr/local/bin/riscv64-elf-objcopy
+
+            - name: Cache Verilator
+              id: verilator-cache
+              uses: actions/cache@v6
+              with:
+                  path: ${{ runner.temp }}/verilator
+                  key: verilator-${{ env.VERILATOR_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+            - name: Build Verilator
+              if: steps.verilator-cache.outputs.cache-hit != 'true'
+              run: |
+                  set -euo pipefail
+                  git clone --depth 1 --branch "v$VERILATOR_VERSION" \
+                    https://github.com/verilator/verilator.git "$RUNNER_TEMP/verilator-src"
+                  cd "$RUNNER_TEMP/verilator-src"
+                  autoconf
+                  ./configure --prefix="$RUNNER_TEMP/verilator"
+                  make -j"$(nproc)"
+                  make install
+
+            - name: Add Verilator to PATH
+              run: echo "$RUNNER_TEMP/verilator/bin" >> "$GITHUB_PATH"
+
+            - name: Cache Emscripten SDK
+              uses: actions/cache@v6
+              with:
+                  path: .wasm-build/emsdk
+                  key: emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+            - name: Install Emscripten
+              run: |
+                  set -euo pipefail
+                  if [ ! -x .wasm-build/emsdk/emsdk ]; then
+                    git clone --depth 1 --branch "$EMSCRIPTEN_VERSION" \
+                      https://github.com/emscripten-core/emsdk.git .wasm-build/emsdk
+                  fi
+                  .wasm-build/emsdk/emsdk install "$EMSCRIPTEN_VERSION"
+                  .wasm-build/emsdk/emsdk activate "$EMSCRIPTEN_VERSION"
+
+            - name: Cache terminal Wasm build
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      .wasm-build/vim-9.1.1000
+                      .wasm-build/zsh-5.9.2
+                      .wasm-build/vim-9.1.1000.tar.gz
+                      .wasm-build/zsh-5.9.2.tar.xz
+                      .wasm-build/outputs.sha256
+                  key: terminal-wasm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terminal/*.c', 'terminal/*.h', 'terminal/*.py') }}
+
+            - name: Build Roco toolchain
+              run: |
+                  set -euo pipefail
+                  cmake -S ../roco/cc -B ../roco/cc/build -G Ninja \
+                    -DCMAKE_CXX_COMPILER=g++ -DROCO_BUILD_DOCS=OFF
+                  cmake --build ../roco/cc/build --parallel "$(nproc)" \
+                    --target roco_cc roco_as roco_ld
+
+            - name: Freeze site
+              run: |
+                  set -eo pipefail
+                  source .wasm-build/emsdk/emsdk_env.sh >/dev/null 2>&1
+                  python freeze.py
+
+            - name: Check frozen site
+              run: python -m unittest discover -s tests -v
