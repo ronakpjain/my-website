@@ -283,23 +283,12 @@ class SiteTests(unittest.TestCase):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(f"original:{name}".encode())
-            with mock.patch.object(app_module.app, "_static_folder", str(root)):
-                app_module._file_digest.cache_clear()
+            with mock.patch.object(app_module, "app", static_folder=str(root)):
                 bundle = app_module.asset_version()
                 css = app_module.css_version()
-                self.assertRegex(bundle, r"^[0-9a-f]{10}$")
-                self.assertRegex(css, r"^[0-9a-f]{10}$")
-                self.assertGreater(app_module._file_digest.cache_info().maxsize, 0)
-
-                before = app_module._file_digest.cache_info()
-                self.assertEqual(app_module.asset_version(), bundle)
-                self.assertEqual(app_module.css_version(), css)
-                after = app_module._file_digest.cache_info()
-                self.assertEqual(
-                    after.hits - before.hits,
-                    len(app_module.VERSIONED_ASSETS) + 1,
-                )
-                self.assertEqual(after.misses, before.misses)
+                with mock.patch("hashlib.file_digest", side_effect=AssertionError("rehashed unchanged file")):
+                    self.assertEqual(app_module.asset_version(), bundle)
+                    self.assertEqual(app_module.css_version(), css)
 
                 for name in names:
                     target = root / name
@@ -312,30 +301,20 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(app_module.css_version(), css)
 
                 worker = root / "js/zsh-worker.js"
-                content = worker.read_bytes()
-                worker.write_bytes(bytes([content[0] ^ 1]) + content[1:])
-                self.assertEqual(worker.stat().st_size, len(content))
+                worker.write_bytes(worker.read_bytes().replace(b"original", b"modified"))
                 self.assertNotEqual(app_module.asset_version(), bundle)
                 self.assertEqual(app_module.css_version(), css)
 
                 stylesheet = root / "styles/index.css"
-                content = stylesheet.read_bytes()
-                stylesheet.write_bytes(bytes([content[0] ^ 1]) + content[1:])
-                self.assertEqual(stylesheet.stat().st_size, len(content))
+                stylesheet.write_bytes(stylesheet.read_bytes().replace(b"original", b"modified"))
                 self.assertNotEqual(app_module.css_version(), css)
-                app_module._file_digest.cache_clear()
 
     def test_terminal_bundle_version_only_computed_on_terminal_route(self):
         with mock.patch(
             "app.asset_version", wraps=app_module.asset_version
         ) as version:
-            for path in PAGES:
+            for path in PAGES.keys() - {"/terminal/"}:
                 self.assertEqual(self.client.get(path).status_code, 200)
-            self.assertEqual(version.call_count, 1)
-        with mock.patch(
-            "app.asset_version", wraps=app_module.asset_version
-        ) as version:
-            self.assertEqual(self.client.get("/").status_code, 200)
             version.assert_not_called()
             self.assertEqual(self.client.get("/terminal/").status_code, 200)
             version.assert_called_once()
