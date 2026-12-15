@@ -76,7 +76,7 @@ jobs:
                   set -euo pipefail
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends \
-                    binutils-riscv64-linux-gnu libgtest-dev
+                    autoconf bison flex help2man binutils-riscv64-linux-gnu libgtest-dev ninja-build
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-as /usr/local/bin/riscv64-elf-as
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-ld /usr/local/bin/riscv64-elf-ld
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-objcopy /usr/local/bin/riscv64-elf-objcopy
@@ -130,7 +130,18 @@ jobs:
                       .wasm-build/outputs.sha256
                   key: terminal-wasm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terminal/*.c', 'terminal/*.h', 'terminal/*.py') }}
 
+            - name: Cache pinned Roco toolchain
+              id: roco-tools
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      ../roco/cc/build/roco_cc
+                      ../roco/cc/build/roco_as
+                      ../roco/cc/build/roco_ld
+                  key: roco-tools-ubuntu24-${{ runner.arch }}-${{ env.ROCO_COMMIT }}
+
             - name: Build Roco toolchain
+              if: steps.roco-tools.outputs.cache-hit != 'true'
               run: |
                   set -euo pipefail
                   cmake -S ../roco/cc -B ../roco/cc/build -G Ninja \
