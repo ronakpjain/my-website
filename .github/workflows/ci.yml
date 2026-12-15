@@ -76,7 +76,8 @@ jobs:
                   set -euo pipefail
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends \
-                    autoconf bison flex help2man binutils-riscv64-linux-gnu libgtest-dev ninja-build
+                    autoconf binutils-riscv64-linux-gnu bison ca-certificates flex help2man \
+                    libfl-dev libgtest-dev ninja-build xz-utils
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-as /usr/local/bin/riscv64-elf-as
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-ld /usr/local/bin/riscv64-elf-ld
                   sudo ln -sf /usr/bin/riscv64-linux-gnu-objcopy /usr/local/bin/riscv64-elf-objcopy
