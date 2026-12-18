@@ -1,11 +1,14 @@
-#include <emscripten.h>
+__attribute__((import_module("env"), import_name("browser_edit")))
+extern int browser_edit(const char *filename);
 
-EM_ASYNC_JS(int, run_editor, (const char *filename), {
-    return await Module.edit(filename ? UTF8ToString(filename) : null);
-});
+__attribute__((import_module("env"), import_name("browser_cols")))
+extern int browser_cols(void);
+
+__attribute__((import_module("env"), import_name("browser_rows")))
+extern int browser_rows(void);
 
 static int bin_vim(char *name, char **args, Options ops, int func) {
-    return run_editor(*args ? unmeta(*args) : NULL);
+    return browser_edit(*args ? unmeta(*args) : NULL);
 }
 
 static int bin_mandelbrot(char *name, char **args, Options ops, int func) {
@@ -15,8 +18,10 @@ static int bin_mandelbrot(char *name, char **args, Options ops, int func) {
         zwarnnam(name, "zoom must be between 1 and 1000");
         return 1;
     }
-    unsigned width = EM_ASM_INT({ return Math.max(1, Math.min(160, Module.cols - 1)); });
-    unsigned height = EM_ASM_INT({ return Math.max(1, Math.min(60, Module.rows - 3)); });
+    int raw_cols = browser_cols() - 1;
+    int raw_rows = browser_rows() - 3;
+    unsigned width = raw_cols < 1 ? 1 : (raw_cols > 160 ? 160 : (unsigned)raw_cols);
+    unsigned height = raw_rows < 1 ? 1 : (raw_rows > 60 ? 60 : (unsigned)raw_rows);
     if (height > width * 0.38) height = ceil(width * 0.38);
     if (width > height * 2.8) width = ceil(height * 2.8);
     double step = 3.2 / (width * zoom);

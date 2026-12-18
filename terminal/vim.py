@@ -1,4 +1,5 @@
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -10,7 +11,7 @@ URL = "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.1.1000"
 SHA256 = "c8ccd457bba5563513ab3e2088ad10d62b982682af9a9278686b48202b8c7697"
 
 
-def build_vim(root, cache):
+def build_vim(root, cache, tools):
     archive = cache / f"{VERSION}.tar.gz"
     if not archive.exists():
         with urlopen(URL, timeout=60) as response:
@@ -18,27 +19,59 @@ def build_vim(root, cache):
     if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
         archive.unlink()
         raise ValueError("Unexpected Vim source checksum")
-    src = cache / VERSION / "src"
+    source_root = cache / VERSION
+    src = source_root / "src"
+    wasm_cc = str(tools["wasm_cc"])
+    tc_stamp = src / ".toolchain"
+    if source_root.exists() and (not tc_stamp.exists() or tc_stamp.read_text().strip() != wasm_cc):
+        shutil.rmtree(source_root)
     if not src.exists():
         with tarfile.open(archive) as tar:
             tar.extractall(cache, filter="data")
     bridge = src / "browser.o"
-    subprocess.run(["emcc", "-Os", "-c", root / "terminal/vim.c", "-o", bridge], check=True)
+    subprocess.run([wasm_cc, "-Os", "-c", root / "terminal/vim.c", "-o", bridge], check=True)
     if not (src / "auto/config.mk").exists():
+        env = os.environ.copy()
+        env["CC"] = wasm_cc
+        env["AR"] = tools["ar"]
+        env["RANLIB"] = tools["ranlib"]
         subprocess.run([
-            "emconfigure", "./configure", "--host=wasm32-unknown-emscripten",
-            "--build=unknown-unknown-unix", "--with-features=normal",
-            "--disable-gui", "--without-x", "--disable-nls", "--disable-darwin",
-            "--disable-channel", "--disable-terminal", "--disable-netbeans",
-            "--disable-libsodium", "--disable-gpm", "--disable-selinux",
-            "--disable-acl", "--disable-canberra", "--disable-xsmp",
-            "vim_cv_uname_output=Emscripten", "ac_cv_func_tgetent=no",
-            "vim_cv_terminfo=no", "CFLAGS=-Os", f"LIBS={bridge}",
-            "ac_cv_func_timer_create=no", "vim_cv_timer_create=no",
-            "vim_cv_timer_create_with_lrt=no", "vim_cv_timer_create_works=no",
-        ], cwd=src, check=True)
+            "./configure",
+            "--host=wasm32-unknown-linux",
+            "--build=unknown-unknown-unix",
+            "--with-features=normal",
+            "--disable-gui",
+            "--without-x",
+            "--disable-nls",
+            "--disable-darwin",
+            "--disable-channel",
+            "--disable-terminal",
+            "--disable-netbeans",
+            "--disable-libsodium",
+            "--disable-gpm",
+            "--disable-selinux",
+            "--disable-acl",
+            "--disable-canberra",
+            "--disable-xsmp",
+            "vim_cv_uname_output=WebAssembly",
+            "vim_cv_toupper_broken=no",
+            "vim_cv_tty_group=world",
+            "vim_cv_getcwd_broken=no",
+            "vim_cv_stat_ignores_slash=no",
+            "vim_cv_memmove_handles_overlap=yes",
+            "ac_cv_sizeof_int=4",
+            "ac_cv_func_tgetent=no",
+            "vim_cv_terminfo=no",
+            "CFLAGS=-Os",
+            f"LIBS={bridge}",
+            "ac_cv_func_timer_create=no",
+            "vim_cv_timer_create=no",
+            "vim_cv_timer_create_with_lrt=no",
+            "vim_cv_timer_create_works=no",
+        ], cwd=src, env=env, check=True)
+        tc_stamp.write_text(wasm_cc + "\n")
     # Enable Vim's native mode-dependent cursor sequences and alternate screen
-    # in the small build; both are optional feature.h flags.
+    # in the normal build; both are optional feature.h flags.
     features = src / "feature.h"
     text = features.read_text()
     for define in ("#define CURSOR_SHAPE", "#define FEAT_XTERM_SAVE"):
@@ -94,17 +127,16 @@ def build_vim(root, cache):
     previous = stamp.read_text() if stamp.exists() else None
     if previous != digest:
         stamp.write_text(digest)
-        (src / "vim.js").unlink(missing_ok=True)
+        (src / "vim.wasm").unlink(missing_ok=True)
+    jobs = str(os.cpu_count() or 4)
     subprocess.run([
-        "make", "-j6", "vim.js", "VIMTARGET=vim.js", "LINK_AS_NEEDED=yes",
-        "LDFLAGS=-Os -Wl,--wrap=isatty -sASYNCIFY -sASYNCIFY_STACK_SIZE=262144 "
-        "-sMODULARIZE -sEXPORT_NAME=createVim -sENVIRONMENT=worker "
-        "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=4194304 "
-        "-sEXPORTED_RUNTIME_METHODS=FS,ENV,PROXYFS -lproxyfs.js",
+        "make", f"-j{jobs}", "vim.wasm", "VIMTARGET=vim.wasm", "LINK_AS_NEEDED=yes",
+        f"CC={wasm_cc}",
+        "LDFLAGS=-Os -Wl,--wrap=isatty -Wl,-z,stack-size=4194304 "
+        "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug",
     ], cwd=src, check=True)
     (root / "static/wasm").mkdir(exist_ok=True)
     (root / "static/licenses").mkdir(exist_ok=True)
-    for name in ("vim.js", "vim.wasm"):
-        shutil.copyfile(src / name, root / "static/wasm" / name)
+    shutil.copyfile(src / "vim.wasm", root / "static/wasm/vim.wasm")
     shutil.copyfile(src.parent / "runtime/doc/uganda.txt",
                     root / "static/licenses/vim-license.txt")

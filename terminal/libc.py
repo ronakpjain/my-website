@@ -242,7 +242,6 @@ try:
         "--export-if-defined=__wasm_call_ctors",
         "--stack-first",
         "--gc-sections",
-        "--allow-undefined",
         *ldflags,
         str(SYSROOT / "lib/crt.o"),
         *inputs,
@@ -316,7 +315,6 @@ def build_sysroot(root, cache):
             musl_dir / "src/setjmp/longjmp.c",
             musl_dir / "src/signal/sigsetjmp.c",
             musl_dir / "src/signal/siglongjmp.c",
-            musl_dir / "src/signal/restore.c",
         ):
             obsolete.unlink(missing_ok=True)
 

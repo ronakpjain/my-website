@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import tarfile
 from urllib.request import urlopen
+
+from .libc import build_sysroot
 from .vim import build_vim
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +17,7 @@ STATIC = ROOT / "static"
 VERSION = "zsh-5.9.2"
 SHA256 = "36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81"
 OUTPUTS = (
-    STATIC / "wasm/zsh.js",
     STATIC / "wasm/zsh.wasm",
-    STATIC / "wasm/vim.js",
     STATIC / "wasm/vim.wasm",
     STATIC / "licenses/zsh-license.txt",
     STATIC / "licenses/vim-license.txt",
@@ -28,13 +28,16 @@ MANIFEST = ROOT / "terminal/manifest.json"
 def input_digest():
     """Hash only the sources that change the wasm outputs."""
     digest = hashlib.sha256()
+    terminal_dir = ROOT / "terminal"
     sources = sorted(
-        path
-        for pattern in ("*.c", "*.h", "*.py")
-        for path in (ROOT / "terminal").glob(pattern)
+        {
+            path
+            for pattern in ("*.c", "*.h", "*.h.in", "*.s", "*.py")
+            for path in terminal_dir.rglob(pattern)
+        }
     )
     for path in sources:
-        digest.update(path.name.encode())
+        digest.update(str(path.relative_to(terminal_dir)).encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()
 
@@ -74,12 +77,10 @@ def build_wasm():
     if manifest_matches(digest):
         return
     CACHE.mkdir(exist_ok=True)
-    local_sdk = CACHE / "emsdk/upstream/emscripten"
-    if (local_sdk / "emcc").exists():
-        os.environ["PATH"] = str(local_sdk) + os.pathsep + os.environ["PATH"]
-    if not shutil.which("emcc"):
-        raise SystemExit("Activate Emscripten before freezing (see README.md).")
-    build_vim(ROOT, CACHE)
+    tools = build_sysroot(ROOT, CACHE)
+    wasm_cc = str(tools["wasm_cc"])
+    build_vim(ROOT, CACHE, tools)
+
     archive = CACHE / f"{VERSION}.tar.xz"
     if not archive.exists():
         with urlopen(f"https://www.zsh.org/pub/{archive.name}", timeout=60) as src:
@@ -89,6 +90,9 @@ def build_wasm():
         raise ValueError("Unexpected Zsh archive checksum")
 
     source = CACHE / VERSION
+    tc_stamp = source / ".toolchain"
+    if source.exists() and (not tc_stamp.exists() or tc_stamp.read_text().strip() != wasm_cc):
+        shutil.rmtree(source)
     if not source.exists():
         with tarfile.open(archive) as src:
             src.extractall(CACHE, filter="data")
@@ -110,14 +114,27 @@ def build_wasm():
         zutil.write_text(patched)
     if not (source / "Makefile").exists():
         host = subprocess.check_output(["sh", "config.guess"], cwd=source, text=True).strip()
+        env = os.environ.copy()
+        env["CC"] = wasm_cc
+        env["AR"] = tools["ar"]
+        env["RANLIB"] = tools["ranlib"]
         subprocess.run([
-            "emconfigure", "./configure", f"--build={host}",
-            "--host=wasm32-unknown-emscripten", "--disable-dynamic",
-            "--without-tcsetpgrp", "--disable-dynamic-nss",
-            f"CPPFLAGS=-I{ROOT / 'terminal'}", "CFLAGS=-Os",
-            "ac_cv_search_tgetent=none required", "ac_cv_func_tgetent=yes",
-            "ac_cv_func_setresuid=no", "ac_cv_func_setresgid=no",
-        ], cwd=source, check=True)
+            "./configure",
+            f"--build={host}",
+            "--host=wasm32-unknown-linux",
+            "--disable-dynamic",
+            "--without-tcsetpgrp",
+            "--disable-dynamic-nss",
+            f"CPPFLAGS=-I{ROOT / 'terminal'}",
+            "CFLAGS=-Os",
+            "ac_cv_search_tgetent=none required",
+            "ac_cv_func_tgetent=yes",
+            "ac_cv_func_setresuid=no",
+            "ac_cv_func_setresgid=no",
+            "zsh_cv_func_dlsym_needs_underscore=no",
+            "zsh_cv_sys_elf=no",
+        ], cwd=source, env=env, check=True)
+        tc_stamp.write_text(wasm_cc + "\n")
     modules = source / "config.modules"
     if modules.exists():
         text = modules.read_text()
@@ -143,18 +160,17 @@ def build_wasm():
     if builtin.read_text() != modified:
         builtin.write_text(modified)
     subprocess.run(["make", "prep"], cwd=source, check=True)
-    subprocess.run(["emcc", "-Os", "-c", ROOT / "terminal/input.c",
+    subprocess.run([wasm_cc, "-Os", "-c", ROOT / "terminal/input.c",
                     "-o", source / "Src/browser.o"], check=True)
+    jobs = str(os.cpu_count() or 4)
     subprocess.run([
-        "make", "-C", "Src", "-j4", "bin", "EXEEXT=.js",
+        "make", "-C", "Src", f"-j{jobs}", "bin", "EXEEXT=.wasm",
         "EXTRAZSHOBJS=browser.o",
-        "EXTRA_LDFLAGS=-Os -Wl,--wrap=read -sASYNCIFY -sASYNCIFY_STACK_SIZE=131072 "
-        "-sEXPORTED_RUNTIME_METHODS=FS,ENV -sMODULARIZE -sEXPORT_NAME=createZsh -sENVIRONMENT=worker "
-        "-sEXIT_RUNTIME -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=2097152",
+        "EXTRA_LDFLAGS=-Os -Wl,--wrap=read -Wl,-z,stack-size=2097152 "
+        "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug",
     ], cwd=source, check=True)
     (STATIC / "wasm").mkdir(exist_ok=True)
     (STATIC / "licenses").mkdir(exist_ok=True)
-    for name in ("zsh.js", "zsh.wasm"):
-        shutil.copyfile(source / "Src" / name, STATIC / "wasm" / name)
+    shutil.copyfile(source / "Src/zsh.wasm", STATIC / "wasm/zsh.wasm")
     shutil.copyfile(source / "LICENCE", STATIC / "licenses/zsh-license.txt")
     write_manifest(digest)

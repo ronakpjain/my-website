@@ -1,10 +1,8 @@
 {
-    "input_digest": "dc5bd1e4637c9b94acff78656ed6be29802e3fe24ba9f15ef5667564eeaf284e",
+    "input_digest": "70cc0bdc56b2c33678dfc5edf1615e9d7a35a83fa38a672cad3dd5f05e98cb0e",
     "outputs": {
-        "static/wasm/zsh.js": "a56477c0d05b7e5dd4666f8a5c02c30ef99a084e3af4e5a3585913b5aac2ad86",
-        "static/wasm/zsh.wasm": "e8943c91c8877c4f6e3eb296846afdeaeea92f6a06f8a30746794a3f9358b282",
-        "static/wasm/vim.js": "589d189148e98c4c83fc89209dd3ea2349f5fcbf2923638d70e1bea38109defa",
-        "static/wasm/vim.wasm": "bf794d7204972908c34ae36062d47306b64efb5e6aa7c9ae540c3ffddf965829",
+        "static/wasm/zsh.wasm": "19afc7182b64e5ba66f26483b9fa1685362d5f3ba2bb99314056a3efa35f851f",
+        "static/wasm/vim.wasm": "40cac280baf8056e3c9f55ec9fe50f86019f285692ad2e0945c1e8d2cb59ea5e",
         "static/licenses/zsh-license.txt": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5",
         "static/licenses/vim-license.txt": "1ea2f048d167f0da035bf6161a85c1d875392dc59676cf43735f425637c469ff"
     }
