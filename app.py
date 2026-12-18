@@ -25,16 +25,15 @@ PERSON_DESCRIPTION = (
 NON_PAGE_ENDPOINTS = {"static", "sitemap", "robots_txt", "llm_txt"}
 
 VERSIONED_ASSETS = (
-    "wasm/zsh.js",
     "wasm/zsh.wasm",
     "terminal/zshrc.txt",
     "terminal/portfolio.json",
-    "wasm/vim.js",
     "wasm/vim.wasm",
     "terminal/vimrc.txt",
     "terminal/vim/ansi.vim",
     "terminal/vim/colors/catppuccin_mocha.vim",
     "terminal/vim/colors/lists/default.vim",
+    "js/wasm-runtime.js",
     "js/zsh-worker.js",
 )
 
