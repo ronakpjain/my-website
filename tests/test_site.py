@@ -204,7 +204,7 @@ class SiteTests(unittest.TestCase):
             "https://github.com/ronakpjain/ronfire",
             "https://www.zsh.org/",
             "https://www.vim.org/",
-            "https://emscripten.org/",
+            "https://clang.llvm.org/",
             "https://xtermjs.org/",
             "https://fontawesome.com",
             "https://sourcefoundry.org/hack/",
@@ -375,8 +375,13 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(data.startswith(b"\0asm"))
                 self.assertGreater(len(data), 100_000)
         for name in ("zsh.js", "vim.js"):
+            with self.subTest(removed=name):
+                self.assertFalse((wasm / name).exists())
+        for name in ("wasm-runtime.js", "zsh-worker.js"):
             with self.subTest(file=name):
-                self.assertGreater((wasm / name).stat().st_size, 10_000)
+                self.assertGreater(
+                    (BUILD / "static/js" / name).stat().st_size, 5_000
+                )
         for name in ("zsh-license.txt", "vim-license.txt"):
             with self.subTest(file=name):
                 self.assertGreater(

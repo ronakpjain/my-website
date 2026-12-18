@@ -20,7 +20,6 @@ concurrency:
 env:
     ROCO_COMMIT: 44cd15ebadc436ccbb3d867a70fbea61a7691df0
     ROCO_EXPLORER_SHA256: 3dc4c1a55b2721f95af066ad3c9b66b60b55d035a4bfe0f6cd39776f043db885
-    EMSCRIPTEN_VERSION: "7.0.5"
 
 jobs:
     production-build:
@@ -66,33 +65,15 @@ jobs:
                     echo "needs-build=true" >> "$GITHUB_OUTPUT"
                   fi
 
-            - name: Cache Emscripten SDK
-              if: steps.terminal-wasm.outputs.needs-build == 'true'
-              uses: actions/cache@v6
-              with:
-                  path: .wasm-build/emsdk
-                  key: emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ runner.os }}-${{ runner.arch }}
-
-            - name: Install Emscripten
+            - name: Install Clang and LLD
               if: steps.terminal-wasm.outputs.needs-build == 'true'
               run: |
                   set -euo pipefail
-                  if [ ! -x .wasm-build/emsdk/emsdk ]; then
-                    git clone --depth 1 --branch "$EMSCRIPTEN_VERSION" \
-                      https://github.com/emscripten-core/emsdk.git .wasm-build/emsdk
-                  fi
-                  .wasm-build/emsdk/emsdk install "$EMSCRIPTEN_VERSION"
-                  .wasm-build/emsdk/emsdk activate "$EMSCRIPTEN_VERSION"
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends clang lld
 
             - name: Freeze site
-              env:
-                  TERMINAL_WASM_NEEDS_BUILD: ${{ steps.terminal-wasm.outputs.needs-build }}
-              run: |
-                  set -eo pipefail
-                  if [ "$TERMINAL_WASM_NEEDS_BUILD" = "true" ]; then
-                    source .wasm-build/emsdk/emsdk_env.sh >/dev/null 2>&1
-                  fi
-                  python freeze.py
+              run: python freeze.py
 
             - name: Check frozen site
               run: python -m unittest discover -s tests -v

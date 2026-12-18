@@ -1,11 +1,11 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tarfile
+from pathlib import Path
 from urllib.request import urlopen
 
 from .libc import build_sysroot
@@ -166,8 +166,10 @@ def build_wasm():
     subprocess.run([
         "make", "-C", "Src", f"-j{jobs}", "bin", "EXEEXT=.wasm",
         "EXTRAZSHOBJS=browser.o",
-        "EXTRA_LDFLAGS=-Os -Wl,--wrap=read -Wl,-z,stack-size=2097152 "
-        "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug",
+        (
+            "EXTRA_LDFLAGS=-Os -Wl,--wrap=read -Wl,-z,stack-size=2097152 "
+            "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug"
+        ),
     ], cwd=source, check=True)
     (STATIC / "wasm").mkdir(exist_ok=True)
     (STATIC / "licenses").mkdir(exist_ok=True)

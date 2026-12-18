@@ -132,8 +132,10 @@ def build_vim(root, cache, tools):
     subprocess.run([
         "make", f"-j{jobs}", "vim.wasm", "VIMTARGET=vim.wasm", "LINK_AS_NEEDED=yes",
         f"CC={wasm_cc}",
-        "LDFLAGS=-Os -Wl,--wrap=isatty -Wl,-z,stack-size=4194304 "
-        "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug",
+        (
+            "LDFLAGS=-Os -Wl,--wrap=isatty -Wl,-z,stack-size=4194304 "
+            "-Wl,--initial-memory=16777216 -Wl,--max-memory=268435456 -Wl,--strip-debug"
+        ),
     ], cwd=src, check=True)
     (root / "static/wasm").mkdir(exist_ok=True)
     (root / "static/licenses").mkdir(exist_ok=True)

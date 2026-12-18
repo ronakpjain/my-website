@@ -1,10 +1,11 @@
 import hashlib
 import os
-from pathlib import Path
 import shutil
 import stat
 import subprocess
 import tarfile
+from pathlib import Path
+from urllib.error import URLError
 from urllib.request import urlopen
 
 MUSL_VERSION = "musl-1.2.5"
@@ -38,6 +39,7 @@ def _clang_supports_wasm32(clang_path):
         input=b"int ok(void) { return 0; }\n",
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        check=False,
     )
     return result.returncode == 0
 
@@ -101,7 +103,7 @@ def _download_musl(cache):
                 with urlopen(url, timeout=60) as src:
                     archive.write_bytes(src.read())
                 break
-            except Exception as exc:
+            except (OSError, URLError) as exc:
                 last_error = exc
         else:
             raise RuntimeError(f"Failed to download {MUSL_VERSION}: {last_error}")
