@@ -1,8 +1,8 @@
 {
-    "input_digest": "71332dcb1306e344f75623274977f08ae6e61207fd17b40f04fd88e9cfdf14db",
+    "input_digest": "cc7fe20cfb376d1a5da7d209806d67aa8a918f5cddc15254288d4d68af687cc2",
     "outputs": {
-        "static/wasm/zsh.wasm": "19afc7182b64e5ba66f26483b9fa1685362d5f3ba2bb99314056a3efa35f851f",
-        "static/wasm/vim.wasm": "40cac280baf8056e3c9f55ec9fe50f86019f285692ad2e0945c1e8d2cb59ea5e",
+        "static/wasm/zsh.wasm": "d23d41c8a40187cb69d3616f44c800589c36dc4c64619d0553d2278c2a2b5eda",
+        "static/wasm/vim.wasm": "8da77396d3ec9fe1e645083251a6393924c147b62a71636da676c8f1227a4a4f",
         "static/licenses/zsh-license.txt": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5",
         "static/licenses/vim-license.txt": "1ea2f048d167f0da035bf6161a85c1d875392dc59676cf43735f425637c469ff"
     }

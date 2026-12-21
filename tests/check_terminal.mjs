@@ -135,7 +135,18 @@ context.onmessage({ data: { complete: "cat ab" } });
 const fileComp = await nextMessage((m) => m.matches !== undefined);
 assert.deepEqual(Array.from(fileComp.matches), ["about.txt"]);
 
-// 5. Vim edit + resize + :wq persistence into shared VFS
+// 5. Vim opens existing ANSI portfolio file without timeout/signal errors
+const vimAboutStart = transcript.length;
+context.onmessage({ data: { line: "vim about.txt", cols: 80, rows: 24 } });
+await nextMessage((m) => m.editing === true);
+await new Promise((r) => setTimeout(r, 150));
+context.onmessage({ data: { keys: ":q!\r" } });
+await nextMessage((m) => m.editing === false);
+await nextMessage((m) => m.ready === true);
+const vimAboutOut = transcript.slice(vimAboutStart);
+assert.doesNotMatch(vimAboutOut, /E1289|E1286|Function not implemented/);
+
+// 6. Vim edit + resize + :wq persistence into shared VFS
 context.onmessage({ data: { line: "vim note.txt", cols: 80, rows: 24 } });
 await nextMessage((m) => m.editing === true);
 // Allow Vim to initialize and enter waitForKeys

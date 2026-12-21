@@ -143,6 +143,15 @@ long __wasm_syscall(long n, long a, long b, long c, long d, long e, long f) {
         case SYS_tgkill:
         case SYS_kill:
             return 0;
+        case SYS_rt_sigpending:
+            if (a != 0 && b > 0) memset((void *)a, 0, (size_t)b);
+            return 0;
+        case SYS_setitimer:
+            if (c != 0) memset((void *)c, 0, 32);
+            return 0;
+        case SYS_getitimer:
+            if (b != 0) memset((void *)b, 0, 32);
+            return 0;
         case SYS_rt_sigsuspend:
             return -ENOSYS;
         case SYS_prlimit64: {
