@@ -18,8 +18,8 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    ROCO_COMMIT: 44cd15ebadc436ccbb3d867a70fbea61a7691df0
-    ROCO_EXPLORER_SHA256: 3dc4c1a55b2721f95af066ad3c9b66b60b55d035a4bfe0f6cd39776f043db885
+    ROCO_COMMIT: b6c1c0d035d35d7cc6d171f213352a519ee68772
+    ROCO_EXPLORER_SHA256: 40449b67f7082131339c4ed75ad840541c3af6e21ba1e23efb5b4bbee15d8e94
 
 jobs:
     production-build:
